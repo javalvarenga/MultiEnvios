@@ -1,0 +1,7 @@
+{
+  "appliedAt": "2026-12-01T21:20:36.241Z",
+  "database": "Multienvios",
+  "sourcePath": "api/db/migrations/20260911000003_sp_settings_management.sql",
+  "executed": 0,
+  "statementCount": 3
+}

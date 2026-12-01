@@ -19,7 +19,8 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
     res.status(200).json(result);
   } catch (err) {
     console.error("login error:", err);
-    res.status(500).json({ error: "Error interno del servidor" });
+    const message = err instanceof Error ? err.message : "Error desconocido";
+    res.status(500).json({ error: message });
   }
 }
 
