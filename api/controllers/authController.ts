@@ -6,7 +6,7 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
 
   if (!email || typeof email !== "string" ||
       !password || typeof password !== "string") {
-    res.status(400).json({ error: "Email y contraseña son requeridos" });
+    res.status(400).json({ error: "Email y contraseña son requeridos", detail: "Ambos campos deben ser proporcionados y deben ser cadenas de texto" });
     return;
   }
 
