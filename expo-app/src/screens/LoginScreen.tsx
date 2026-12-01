@@ -22,20 +22,24 @@ export default function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState("demo@multienvios.gt");
   const [password, setPassword] = useState("demo123");
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert("Error", "Ingrese email y contraseña");
+      setErrorMessage("Ingrese email y contraseña");
       return;
     }
     setLoading(true);
+    setErrorMessage(null);
     try {
       await login({ email: email.trim(), password });
       navigation.replace("Main");
-    } catch (err) {
+    } catch (err: any) {
       const message =
+        err.response?.data?.detail ||
+        err.response?.data?.error ||
         err instanceof Error ? err.message : "Credenciales inválidas";
-      Alert.alert("Error de acceso", message);
+      setErrorMessage(message);
     } finally {
       setLoading(false);
     }
@@ -77,6 +81,10 @@ export default function LoginScreen({ navigation }: Props) {
               secureTextEntry
               autoCapitalize="none"
             />
+
+            {errorMessage && (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            )}
 
             <TouchableOpacity
               style={styles.button}
@@ -137,5 +145,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#999",
     marginTop: 16,
+  },
+  errorText: {
+    color: "#d32f2f",
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 16,
+    textAlign: "center",
   },
 });
