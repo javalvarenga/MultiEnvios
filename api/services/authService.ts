@@ -10,7 +10,8 @@ export interface AuthResult {
 
 export async function login(email: string, password: string): Promise<AuthResult | null> {
   const user = await userRepository.findByEmail(email);
-  if (!user || user.password !== password) return null;
+  if (!user) throw new Error('Usuario no encontrado');
+  if (user.password !== password) throw new Error('Contraseña incorrecta');
 
   const token = jwt.sign({ sub: user.id }, config.jwtSecret, {
     expiresIn: '1h',
