@@ -1,8 +1,6 @@
-import { describe, it, beforeEach } from 'cypress';
-
+// @ts-nocheck
 describe('Shipment Form Validations', () => {
   beforeEach(() => {
-    // Asumimos que el usuario ya está logueado o que la ruta es accesible
     cy.visit('/shipments/new'); 
   });
 
@@ -16,11 +14,8 @@ describe('Shipment Form Validations', () => {
   });
 
   it('should prevent adding a package without content', () => {
-    // El botón de agregar paquete no es submit del form, tiene validación propia
     cy.get('input[placeholder="Ej: Ropa"]').clear();
     cy.get('button').contains('Agregar').click();
-    
-    // Ant Design message.warning suele aparecer en un contenedor específico
     cy.contains('Ingrese el contenido del paquete').should('be.visible');
   });
 
