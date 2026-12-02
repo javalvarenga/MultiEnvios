@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "cypress:run": "cypress run --video true"
+    "cypress:run": "cypress run --video"
   },
   "dependencies": {
     "@ant-design/icons": "^5.6.1",
@@ -25,6 +25,7 @@
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
+    "cypress": "^16.5.0",
     "sass": "^1.101.0",
     "typescript": "5.9.3",
     "vite": "^5.4.21"
