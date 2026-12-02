@@ -25,7 +25,8 @@ export const userRepository = {
       "CALL sp_GetUserByEmail(?)",
       [email],
     );
-    return rows[0] ? toUser(rows[0]) : undefined;
+    const result = rows as any;
+    return (result && result[0] && result[0][0]) ? toUser(result[0][0]) : undefined;
   },
 
   async findById(id: string): Promise<User | undefined> {
@@ -33,7 +34,8 @@ export const userRepository = {
       "CALL sp_GetUserById(?)",
       [id],
     );
-    return rows[0] ? toUser(rows[0]) : undefined;
+    const result = rows as any;
+    return (result && result[0] && result[0][0]) ? toUser(result[0][0]) : undefined;
   },
 
   async create(email: string, password: string, name: string): Promise<User | undefined> {
