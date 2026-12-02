@@ -7,11 +7,11 @@ import mysql, { type Pool, type PoolOptions } from "mysql2/promise";
  * valores por defecto razonables para desarrollo local.
  */
 const poolOptions: PoolOptions = {
-  host: process.env.DB_HOST ?? "localhost",
+  host: process.env.HOST ?? "localhost",
   port: Number(process.env.DB_PORT ?? "3306"),
   user: process.env.DB_USER ?? "root",
   password: process.env.DB_PASSWORD ?? "",
-  database: process.env.DB_NAME ?? "multienviosgt",
+  database: process.env.DATABASE ?? "multienviosgt",
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
