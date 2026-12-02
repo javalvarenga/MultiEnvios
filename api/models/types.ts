@@ -21,6 +21,7 @@ export interface Shipment {
   userId: string;
   recipientName: string;
   address: string;
+  label_text?: string;
   packages: Package[];
   status: string;
   cost: number;
