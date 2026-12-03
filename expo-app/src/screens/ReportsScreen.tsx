@@ -102,6 +102,7 @@ export default function ReportsScreen() {
             </View>
           </View>
         ))}
+        <Text style={styles.footerText}>Mostrando ~{DUMMY_SHIPMENTS.length} ítems</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -132,4 +133,11 @@ const styles = StyleSheet.create({
   cardLabel: { fontSize: 14, color: "#888" },
   cardValue: { fontSize: 14, color: "#333", fontWeight: "600" },
   tracking: { fontSize: 15, fontWeight: "700", fontFamily: "monospace", marginBottom: 8 },
+  footerText: {
+    fontSize: 12,
+    color: "#888",
+    textAlign: "center",
+    paddingVertical: 20,
+    fontStyle: "italic",
+  },
 });
