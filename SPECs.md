@@ -164,6 +164,10 @@ UserSettings
 
 # Autenticación
 
+El proceso de login responde con un código 200 y el token si las credenciales son válidas.
+Si las credenciales son incorrectas, devuelve un 401 con el error "Autenticación fallida".
+Si falta el email o la contraseña, devuelve un 400 indicando que son requeridos.
+
 JWT
 
 Access Token
