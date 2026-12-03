@@ -1,0 +1,42 @@
+{
+  "diagnosticId": "diag-3eb4697d",
+  "taskId": "e6cacb6d-f3bb-4cae-b6fc-02490dc392d6",
+  "goalId": "41c6fc26-dca4-4713-b021-45bf58bc45e6",
+  "workspace": "MultiEnvios",
+  "startedAt": "2026-12-03T04:27:10.664Z",
+  "status": "FAILED",
+  "verdict": "FAILED",
+  "framework": "cypress",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "blocked": 0,
+  "skipped": 0,
+  "specs": [
+    "cypress/e2e/auth.cy.ts",
+    "cypress/e2e/shipments.cy.ts"
+  ],
+  "commit": "7dbccfb",
+  "baseUrl": "http://127.0.0.1:34937",
+  "scenarios": [
+    {
+      "id": "s1",
+      "name": "suite",
+      "specFile": "cypress/e2e/auth.cy.ts,cypress/e2e/shipments.cy.ts",
+      "status": "failed",
+      "screenshots": [],
+      "error": "exit 1"
+    }
+  ],
+  "finishedAt": "2026-12-03T04:27:12.525Z",
+  "artifacts": {
+    "videos": [],
+    "screenshots": [],
+    "logs": [
+      "logs/cypress.log"
+    ],
+    "reportJson": "report.json",
+    "summaryMd": "summary.md",
+    "reportHtml": "report.html"
+  }
+}
