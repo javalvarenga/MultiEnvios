@@ -22,3 +22,5 @@ pnpm dev      # http://localhost:8001
 pnpm build
 pnpm preview
 ```
+
+Esta aplicación permite enviar mensajes a múltiples destinos.
