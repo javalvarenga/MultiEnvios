@@ -265,7 +265,7 @@ export function ShipmentForm() {
           </Row>
 
           <Form.Item
-            label="Dirección Exacta"
+            label="Dirección Exacta (ej. Calle, Zona, Ciudad)"
             name="address"
             rules={[{ required: true, message: "Ingrese la dirección" }]}
           >
