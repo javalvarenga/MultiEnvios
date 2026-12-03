@@ -4,9 +4,29 @@ import { login, register } from "../services/authService.js";
 export async function loginHandler(req: Request, res: Response): Promise<void> {
   const { email, password } = req.body ?? {};
 
-  if (!email || typeof email !== "string" ||
-      !password || typeof password !== "string") {
-    res.status(400).json({ error: "Email y contraseña son requeridos", detail: "Ambos campos deben ser proporcionados y deben ser cadenas de texto" });
+  if (email === undefined) {
+    res.status(400).json({ error: "Email es requerido", detail: "El campo email es obligatorio" });
+    return;
+  }
+  if (typeof email !== "string") {
+    res.status(400).json({ error: "Email debe ser una cadena", detail: "El formato del email es incorrecto" });
+    return;
+  }
+  if (email.trim() === "") {
+    res.status(400).json({ error: "Email no puede estar vacío", detail: "El email proporcionado no contiene caracteres" });
+    return;
+  }
+
+  if (password === undefined) {
+    res.status(400).json({ error: "Contraseña es requerida", detail: "El campo password es obligatorio" });
+    return;
+  }
+  if (typeof password !== "string") {
+    res.status(400).json({ error: "Contraseña debe ser una cadena", detail: "El formato de la contraseña es incorrecto" });
+    return;
+  }
+  if (password.trim() === "") {
+    res.status(400).json({ error: "Contraseña no puede estar vacía", detail: "La contraseña proporcionada no contiene caracteres" });
     return;
   }
 
