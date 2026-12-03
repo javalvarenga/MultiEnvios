@@ -20,6 +20,11 @@ app.get("/", (_req, res) => {
   });
 });
 
+// Endpoint de salud simple para verificaciones rápidas (ping)
+app.get("/health/ping", (_req, res) => {
+  res.status(200).json({ ok: true });
+});
+
 app.get("/health", (_req, res) => {
   const memUsage = process.memoryUsage().rss / (1024 * 1024);
   const systemUptime = process.uptime();
