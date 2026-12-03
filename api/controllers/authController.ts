@@ -3,10 +3,17 @@ import { login, register } from "../services/authService.js";
 
 export async function loginHandler(req: Request, res: Response): Promise<void> {
   const { email, password } = req.body ?? {};
+  const errors: string[] = [];
 
-  if (!email || typeof email !== "string" ||
-      !password || typeof password !== "string") {
-    res.status(400).json({ error: "Email y contraseña son requeridos", detail: "Ambos campos deben ser proporcionados y deben ser cadenas de texto" });
+  if (!email || typeof email !== "string" || email.trim() === "") {
+    errors.push("El email es requerido y debe ser una cadena de texto no vacía");
+  }
+  if (!password || typeof password !== "string" || password.trim() === "") {
+    errors.push("La contraseña es requerida y debe ser una cadena de texto no vacía");
+  }
+
+  if (errors.length > 0) {
+    res.status(400).json({ error: "Validación fallida", details: errors });
     return;
   }
 
