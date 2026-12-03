@@ -10,6 +10,7 @@ import {
   Space,
   Dropdown,
   Avatar,
+  Input,
   App as AntApp,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -19,6 +20,7 @@ import {
   PrinterOutlined,
   UserOutlined,
   LogoutOutlined,
+  SearchOutlined,
 } from "@ant-design/icons";
 import { Dashboard } from "./components/Dashboard";
 import { Sidebar, type MenuPath } from "./components/Sidebar";
@@ -38,6 +40,7 @@ function ShipmentsHistory() {
   const [guides, setGuides] = useState<GuideRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -147,8 +150,8 @@ function ShipmentsHistory() {
   ];
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div>
         <Title level={2} style={{ margin: 0 }}>
           Historial de Envíos
         </Title>
@@ -156,14 +159,35 @@ function ShipmentsHistory() {
           Listado completo de guías generadas
         </Paragraph>
       </div>
+
+      <div style={{ display: "flex", gap: 16, marginBottom: 8 }}>
+        <Input
+          placeholder="Buscar envíos..."
+          prefix={<SearchOutlined />}
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          style={{ maxWidth: 400 }}
+          allowClear
+        />
+      </div>
+
       <Card>
         <Table<GuideRecord>
           columns={columns}
-          dataSource={guides}
+          dataSource={
+            guides.filter((g) =>
+              g.trackingNumber.toLowerCase().includes(searchText.toLowerCase()) ||
+              g.recipient.name.toLowerCase().includes(searchText.toLowerCase()) ||
+              g.courier.toLowerCase().includes(searchText.toLowerCase())
+            )
+          }
           rowKey="id"
           loading={loading}
           pagination={{ pageSize: 10 }}
           scroll={{ x: 600 }}
+          locale={{
+            emptyText: "No hay envíos disponibles",
+          }}
         />
       </Card>
     </div>
