@@ -14,11 +14,12 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
     const result = await login(email, password);
     res.status(200).json(result);
   } catch (err) {
-    console.error("login error:", err);
     if (err instanceof Error && (err.message === 'Usuario no encontrado' || err.message === 'Contraseña incorrecta')) {
+      console.log(`Login failed for email: ${email} - Reason: ${err.message}`);
       res.status(401).json({ error: 'Autenticación fallida', detail: err.message });
       return;
     }
+    console.error("login error:", err);
     res.status(500).json({ error: 'Error interno del servidor', detail: err instanceof Error ? err.message : 'Error desconocido' });
   }
 }
