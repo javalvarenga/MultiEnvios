@@ -164,6 +164,8 @@ UserSettings
 
 # Autenticación
 
+El proceso de login valida las credenciales del usuario: un inicio de sesión exitoso devuelve un código 200 con los datos del usuario y el token. Credenciales incorrectas (usuario no encontrado o contraseña errónea) devuelven un 401. Si faltan datos requeridos o los tipos son inválidos, se devuelve un 400.
+
 JWT
 
 Access Token
