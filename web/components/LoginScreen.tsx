@@ -25,8 +25,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       await login({ email: email.trim(), password });
       onLogin();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Credenciales inválidas";
-      message.error(msg);
+      message.error("Correo o contraseña incorrectos. Por favor, intente de nuevo.");
     } finally {
       setLoading(false);
     }
@@ -39,37 +38,44 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        background: "linear-gradient(135deg, #1976d2 0%, #1565c0 100%)",
-        padding: 16,
+        background: "linear-gradient(135deg, #1565c0 0%, #0d47a1 100%)",
+        padding: 24,
       }}
     >
       <Card
-        style={{ width: "100%", maxWidth: 380, borderRadius: 12 }}
-        styles={{ body: { padding: 32 } }}
+        style={{ 
+          width: "100%", 
+          maxWidth: 400, 
+          borderRadius: 16, 
+          boxShadow: "0 10px 25px rgba(0,0,0,0.2)" 
+        }}
+        styles={{ body: { padding: 40 } }}
       >
-        <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <Title level={3} style={{ color: "#1976d2", marginBottom: 4 }}>
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <Title level={3} style={{ color: "#1976d2", marginBottom: 8, fontWeight: 700 }}>
             MULTIENVÍOS GT
           </Title>
-          <Text type="secondary">Inicie sesión para continuar</Text>
+          <Text type="secondary" style={{ fontSize: 14 }}>Inicie sesión para continuar</Text>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <Input
             size="large"
-            prefix={<MailOutlined style={{ color: "#999" }} />}
+            prefix={<MailOutlined style={{ color: "#1976d2" }} />}
             placeholder="Correo electrónico"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
+            style={{ borderRadius: 8 }}
           />
           <Input.Password
             size="large"
-            prefix={<LockOutlined style={{ color: "#999" }} />}
+            prefix={<LockOutlined style={{ color: "#1976d2" }} />}
             placeholder="Contraseña"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onPressEnter={handleLogin}
+            style={{ borderRadius: 8 }}
           />
           <Button
             type="primary"
@@ -77,10 +83,17 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             block
             loading={loading}
             onClick={handleLogin}
+            style={{ 
+              borderRadius: 8, 
+              height: 45, 
+              fontWeight: 600, 
+              backgroundColor: "#1976d2",
+              boxShadow: "0 4px 6px rgba(25, 118, 210, 0.3)"
+            }}
           >
             Ingresar
           </Button>
-          <Text type="secondary" style={{ textAlign: "center", fontSize: 12 }}>
+          <Text type="secondary" style={{ textAlign: "center", fontSize: 12, opacity: 0.8 }}>
             Usuario demo: demo@multienvios.gt / demo123
           </Text>
         </div>

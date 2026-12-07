@@ -24,26 +24,22 @@ export default function LoginScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
-      setErrorMessage("Ingrese email y contraseña");
-      return;
-    }
-    setLoading(true);
-    setErrorMessage(null);
-    try {
-      await login({ email: email.trim(), password });
-      navigation.replace("Main");
-    } catch (err: any) {
-      const message =
-        err.response?.data?.detail ||
-        err.response?.data?.error ||
-        err instanceof Error ? err.message : "Credenciales inválidas";
-      setErrorMessage(message);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const handleLogin = async () => {
+        if (!email.trim() || !password.trim()) {
+          setErrorMessage("Ingrese email y contraseña");
+          return;
+        }
+        setLoading(true);
+        setErrorMessage(null);
+        try {
+          await login({ email: email.trim(), password });
+          navigation.replace("Main");
+        } catch (err: any) {
+          setErrorMessage("Correo o contraseña incorrectos. Por favor, intente de nuevo.");
+        } finally {
+          setLoading(false);
+        }
+      };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
@@ -109,48 +105,48 @@ export default function LoginScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f7fa" },
+  container: { flex: 1, backgroundColor: "#eef2f6" },
   flex: { flex: 1 },
-  scroll: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  header: { alignItems: "center", marginBottom: 32 },
+  scroll: { flexGrow: 1, justifyContent: "center", padding: 32 },
+  header: { alignItems: "center", marginBottom: 40 },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: "800",
-    color: "#1976d2",
-    letterSpacing: 1,
+    color: "#1565c0",
+    letterSpacing: 1.2,
   },
-  subtitle: { fontSize: 15, color: "#666", marginTop: 8 },
-  form: { backgroundColor: "#fff", borderRadius: 12, padding: 20, elevation: 2 },
-  label: { fontSize: 14, fontWeight: "600", color: "#333", marginBottom: 6 },
+  subtitle: { fontSize: 16, color: "#555", marginTop: 8 },
+  form: { backgroundColor: "#fff", borderRadius: 16, padding: 24, elevation: 4, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8 },
+  label: { fontSize: 14, fontWeight: "600", color: "#444", marginBottom: 8 },
   input: {
     borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
+    borderColor: "#cbd5e0",
+    borderRadius: 10,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 14,
     fontSize: 16,
-    marginBottom: 16,
-    color: "#333",
+    marginBottom: 20,
+    color: "#2d3748",
   },
   button: {
     backgroundColor: "#1976d2",
-    borderRadius: 8,
-    paddingVertical: 14,
+    borderRadius: 10,
+    paddingVertical: 16,
     alignItems: "center",
-    marginTop: 4,
+    marginTop: 8,
   },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  buttonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
   hint: {
     textAlign: "center",
-    fontSize: 12,
-    color: "#999",
-    marginTop: 16,
+    fontSize: 13,
+    color: "#888",
+    marginTop: 20,
   },
   errorText: {
     color: "#d32f2f",
     fontSize: 14,
     fontWeight: "600",
-    marginBottom: 16,
+    marginBottom: 20,
     textAlign: "center",
   },
 });
