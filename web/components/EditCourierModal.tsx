@@ -133,10 +133,10 @@ export function EditCourierModal({
         <Form.Item name="hostServicio" label="Host del servicio">
           <Input placeholder="https://api.courier.com" />
         </Form.Item>
-        <Form.Item name="urlGeneracion" label="URL servicio de generación">
+        <Form.Item name="urlGeneracion" label="Endpoint de generación de guías">
           <Input placeholder="/guias/generar" />
         </Form.Item>
-        <Form.Item name="urlCancelacion" label="URL servicio de cancelación">
+        <Form.Item name="urlCancelacion" label="Endpoint de cancelación de guías">
           <Input placeholder="/guias/cancelar" />
         </Form.Item>
       </Form>
