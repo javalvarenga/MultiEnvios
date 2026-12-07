@@ -1,4 +1,4 @@
-import { Row, Col, Card, Table, Tag, Typography, Space } from "antd";
+import { Row, Col, Card, Table, Tag, Typography, Space, Empty } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import type { ApexOptions } from "apexcharts";
 import { DashboardChart } from "./DashboardChart";
@@ -256,39 +256,53 @@ export function Reports() {
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24}>
-          <DashboardChart
-            title="Envíos por Courier"
-            type="bar"
-            options={courierOptions}
-            series={[
-              {
-                name: "Total Envíos",
-                data: DUMMY_COURIER_SUMMARY.map((d) => d.totalShipments),
-              },
-            ]}
-          />
+          {DUMMY_COURIER_SUMMARY.length > 0 ? (
+            <DashboardChart
+              title="Envíos por Courier"
+              type="bar"
+              options={courierOptions}
+              series={[
+                {
+                  name: "Total Envíos",
+                  data: DUMMY_COURIER_SUMMARY.map((d) => d.totalShipments),
+                },
+              ]}
+            />
+          ) : (
+            <Card>
+              <Empty description="No hay datos de courier" />
+            </Card>
+          )}
         </Col>
       </Row>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} style={{ marginBottom: 16 }}>
           <Card title="Resumen por Courier">
-            <Table<CourierSummary>
-              columns={courierColumns}
-              dataSource={DUMMY_COURIER_SUMMARY}
-              pagination={false}
-              scroll={{ x: 600 }}
-            />
+            {DUMMY_COURIER_SUMMARY.length > 0 ? (
+              <Table<CourierSummary>
+                columns={courierColumns}
+                dataSource={DUMMY_COURIER_SUMMARY}
+                pagination={false}
+                scroll={{ x: 600 }}
+              />
+            ) : (
+              <Empty description="No hay datos de courier" />
+            )}
           </Card>
         </Col>
         <Col xs={24}>
           <Card title="Envíos Recientes">
-            <Table<ReportShipment>
-              columns={shipmentColumns}
-              dataSource={DUMMY_SHIPMENTS}
-              pagination={{ pageSize: 10 }}
-              scroll={{ x: 600 }}
-            />
+            {DUMMY_SHIPMENTS.length > 0 ? (
+              <Table<ReportShipment>
+                columns={shipmentColumns}
+                dataSource={DUMMY_SHIPMENTS}
+                pagination={{ pageSize: 10 }}
+                scroll={{ x: 600 }}
+              />
+            ) : (
+              <Empty description="No hay envíos para mostrar" />
+            )}
           </Card>
         </Col>
       </Row>
