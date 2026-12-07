@@ -33,6 +33,10 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
     res.status(400).json({ error: "El telefono del destinatario es requerido" });
     return;
   }
+  if (!/^[+]?\d{7,15}$/.test(phone)) {
+    res.status(400).json({ error: "El telefono del destinatario tiene un formato invalido" });
+    return;
+  }
   if (!department || typeof department !== "string") {
     res.status(400).json({ error: "El departamento es requerido" });
     return;
