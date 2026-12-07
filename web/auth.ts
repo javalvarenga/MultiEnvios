@@ -75,7 +75,8 @@ export async function login(credentials: LoginRequest): Promise<AuthResponse> {
   });
 
   if (res.status === 401) {
-    throw new Error("Credenciales inválidas");
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.detail || "Credenciales inválidas");
   }
 
   if (!res.ok) {
