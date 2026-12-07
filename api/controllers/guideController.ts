@@ -109,7 +109,7 @@ export async function getGuideHandler(req: AuthedRequest, res: Response): Promis
   try {
     const guide = await getGuide(req.params.id);
     if (!guide || guide.userId !== req.userId) {
-      res.status(404).json({ error: "Guia no encontrada" });
+      res.status(404).json({ error: "Guia no encontrada", detail: "Guide not found or does not belong to the user" });
       return;
     }
 
