@@ -11,6 +11,7 @@ import {
   Dropdown,
   Avatar,
   App as AntApp,
+  Modal,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -28,7 +29,7 @@ import { ConfigScreen } from "./components/ConfigScreen";
 import { LoginScreen } from "./components/LoginScreen";
 import { getToken, getUser, getUserId, logout } from "./auth";
 import type { GuideRecord } from "./api";
-import { getGuides, cancelGuide } from "./guidesStorage";
+import { getGuides, cancelGuide, deleteGuide } from "./guidesStorage";
 
 const { Sider, Header, Content } = Layout;
 const { Title, Paragraph } = Typography;
@@ -38,6 +39,7 @@ function ShipmentsHistory() {
   const [guides, setGuides] = useState<GuideRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,22 +60,53 @@ function ShipmentsHistory() {
   }, [message]);
 
   const handleCancel = async (id: string) => {
-    setCancellingId(id);
-    try {
-      const updated = await cancelGuide(id);
-      if (updated) {
-        setGuides((prev) =>
-          prev.map((g) => (g.id === id ? { ...g, isCancelled: true, status: "Anulada" } : g)),
-        );
-        message.success("Guía anulada correctamente");
-      } else {
-        message.error("No se pudo anular la guía");
-      }
-    } catch {
-      message.error("No se pudo anular la guía");
-    } finally {
-      setCancellingId(null);
-    }
+    Modal.confirm({
+      title: "Confirmar anulación",
+      content: "¿Estás seguro de que deseas anular esta guía? Esta acción no se puede deshacer.",
+      okText: "Sí, anular",
+      okType: "danger",
+      cancelText: "Cancelar",
+      onOk: async () => {
+        setCancellingId(id);
+        try {
+          const updated = await cancelGuide(id);
+          if (updated) {
+            setGuides((prev) =>
+              prev.map((g) => (g.id === id ? { ...g, isCancelled: true, status: "Anulada" } : g)),
+            );
+            message.success("Guía anulada correctamente");
+          } else {
+            message.error("No se pudo anular la guía");
+          }
+        } catch {
+          message.error("No se pudo anular la guía");
+        } finally {
+          setCancellingId(null);
+        }
+      },
+    });
+  };
+
+  const handleDelete = async (id: string) => {
+    Modal.confirm({
+      title: "Confirmar eliminación",
+      content: "¿Estás seguro de que deseas eliminar permanentemente esta guía? Esta acción es irreversible.",
+      okText: "Sí, eliminar",
+      okType: "danger",
+      cancelText: "Cancelar",
+      onOk: async () => {
+        setDeletingId(id);
+        try {
+          await deleteGuide(id);
+          setGuides((prev) => prev.filter((g) => g.id !== id));
+          message.success("Guía eliminada correctamente");
+        } catch {
+          message.error("No se pudo eliminar la guía");
+        } finally {
+          setDeletingId(null);
+        }
+      },
+    });
   };
 
   const columns: ColumnsType<GuideRecord> = [
@@ -141,6 +174,15 @@ function ShipmentsHistory() {
               Anular
             </Button>
           )}
+          <Button
+            type="text"
+            size="small"
+            danger
+            loading={deletingId === record.id}
+            onClick={() => handleDelete(record.id)}
+          >
+            Eliminar
+          </Button>
         </Space>
       ),
     },
