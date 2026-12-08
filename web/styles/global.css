@@ -4,6 +4,7 @@ body {
   margin: 0;
   background-color: #f5f7fa;
   color: #1a1a2e;
+  overflow-x: hidden;
 }
 
 /* Hide mobile menu button on desktop, show on mobile */
