@@ -22,7 +22,7 @@ import {
 } from "@ant-design/icons";
 import { Dashboard } from "../features/dashboard/components/Dashboard";
 import { Sidebar, type MenuPath } from "../shared/components/Sidebar";
-import { ShipmentForm } from "../features/shipments/components/ShipmentForm";
+import { GuideWizard } from "../features/shipments/components/GuideWizard";
 import { Reports } from "../features/reports/components/Reports";
 import { ConfigScreen } from "../features/config/components/ConfigScreen";
 import { LoginScreen } from "../features/auth/components/LoginScreen";
@@ -192,7 +192,7 @@ export default function App() {
       content = <Dashboard />;
       break;
     case "/shipment/new":
-      content = <ShipmentForm />;
+      content = <GuideWizard />;
       break;
     case "/shipments":
       content = <ShipmentsHistory />;
