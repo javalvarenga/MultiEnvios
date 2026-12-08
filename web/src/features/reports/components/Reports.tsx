@@ -1,7 +1,7 @@
 import { Row, Col, Card, Table, Tag, Typography, Space } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import type { ApexOptions } from "apexcharts";
-import { DashboardChart } from "./DashboardChart";
+import { DashboardChart } from "../../../features/dashboard/components/DashboardChart";
 
 const { Title, Paragraph } = Typography;
 

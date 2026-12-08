@@ -4,8 +4,8 @@ import { ConfigProvider, App as AntApp, theme as antdTheme } from "antd";
 import esES from "antd/locale/es_ES";
 import "antd/dist/reset.css";
 import { createTheme, ThemeProvider, CssBaseline } from "@mui/material";
-import App from "./App";
-import "./styles/neon.scss";
+import App from "./app/App";
+import "../styles/neon.scss";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {
