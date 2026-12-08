@@ -22,8 +22,8 @@ import {
   EditOutlined,
 } from "@ant-design/icons";
 import { useState } from "react";
-import { createGuide } from "../guidesStorage";
-import type { GuideRecipient, GuideParcel } from "../api";
+import { createGuide } from "../../../shared/guidesStorage";
+import type { GuideRecipient, GuideParcel } from "../../../shared/api";
 
 const { Title, Paragraph, Text } = Typography;
 

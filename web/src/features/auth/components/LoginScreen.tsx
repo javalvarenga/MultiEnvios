@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, Typography, Input, Button, App as AntApp } from "antd";
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
-import { login } from "../auth";
+import { login } from "../../../shared/auth";
 
 const { Title, Text } = Typography;
 

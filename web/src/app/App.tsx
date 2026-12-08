@@ -20,15 +20,15 @@ import {
   UserOutlined,
   LogoutOutlined,
 } from "@ant-design/icons";
-import { Dashboard } from "./components/Dashboard";
-import { Sidebar, type MenuPath } from "./components/Sidebar";
-import { ShipmentForm } from "./components/ShipmentForm";
-import { Reports } from "./components/Reports";
-import { ConfigScreen } from "./components/ConfigScreen";
-import { LoginScreen } from "./components/LoginScreen";
-import { getToken, getUser, getUserId, logout } from "./auth";
-import type { GuideRecord } from "./api";
-import { getGuides, cancelGuide } from "./guidesStorage";
+import { Dashboard } from "../features/dashboard/components/Dashboard";
+import { Sidebar, type MenuPath } from "../shared/components/Sidebar";
+import { ShipmentForm } from "../features/shipments/components/ShipmentForm";
+import { Reports } from "../features/reports/components/Reports";
+import { ConfigScreen } from "../features/config/components/ConfigScreen";
+import { LoginScreen } from "../features/auth/components/LoginScreen";
+import { getToken, getUser, getUserId, logout } from "../shared/auth";
+import type { GuideRecord } from "../shared/api";
+import { getGuides, cancelGuide } from "../shared/guidesStorage";
 
 const { Sider, Header, Content } = Layout;
 const { Title, Paragraph } = Typography;

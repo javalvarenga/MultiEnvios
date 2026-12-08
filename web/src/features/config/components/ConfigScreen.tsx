@@ -20,7 +20,7 @@ import {
   fetchCourierSettings,
   saveCourierSettings,
   type CourierSettings,
-} from "../api";
+} from "../../../shared/api";
 
 const { Title, Paragraph } = Typography;
 
