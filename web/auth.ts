@@ -74,12 +74,9 @@ export async function login(credentials: LoginRequest): Promise<AuthResponse> {
     body: JSON.stringify(credentials),
   });
 
-  if (res.status === 401) {
-    throw new Error("Credenciales inválidas");
-  }
-
-  if (!res.ok) {
-    throw new Error("No se pudo iniciar sesión. Intente nuevamente.");
+  if (res.status === 401 || !res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.detail || (res.status === 401 ? "Credenciales inválidas" : "No se pudo iniciar sesión. Intente nuevamente."));
   }
 
   const auth = (await res.json()) as AuthResponse;
