@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import type { MainTabsParamList } from "../types";
 import DashboardScreen from "../screens/DashboardScreen";
-import ShipmentFormScreen from "../screens/ShipmentFormScreen";
+import ShipmentWizard from "../components/ShipmentWizard";
 import ReportsScreen from "../screens/ReportsScreen";
 import ConfigScreen from "../screens/ConfigScreen";
 import { LogoutButton } from "../components/LogoutButton";
@@ -27,7 +27,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="ShipmentForm"
-        component={ShipmentFormScreen}
+        component={ShipmentWizard}
         options={{ title: "Nuevo Envío" }}
       />
       <Tab.Screen
