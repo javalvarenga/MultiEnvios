@@ -13,6 +13,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [email, setEmail] = useState("demo@multienvios.gt");
   const [password, setPassword] = useState("demo123");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { message } = AntApp.useApp();
 
   const handleLogin = async () => {
@@ -21,11 +22,13 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       return;
     }
     setLoading(true);
+    setError(null);
     try {
       await login({ email: email.trim(), password });
       onLogin();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Credenciales inválidas";
+      setError(msg);
       message.error(msg);
     } finally {
       setLoading(false);
@@ -55,6 +58,21 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {error && (
+            <div
+              style={{
+                padding: "8px 12px",
+                backgroundColor: "#fff2f0",
+                border: "1px solid #ffccc7",
+                borderRadius: "4px",
+                color: "#ff4d4f",
+                fontSize: "13px",
+                textAlign: "center",
+              }}
+            >
+              {error}
+            </div>
+          )}
           <Input
             size="large"
             prefix={<MailOutlined style={{ color: "#999" }} />}
