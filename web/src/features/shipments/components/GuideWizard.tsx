@@ -95,8 +95,6 @@ export function GuideWizard() {
 
   const handleDownloadPdf = () => {
     if (!createdGuideId) return;
-    // Simulating PDF download via window.open or a direct link to the API endpoint
-    // Based on the requirements, this button should call the endpoint.
     window.open(`/api/guides/pdf/${createdGuideId}`, '_blank');
   };
 
@@ -242,18 +240,18 @@ export function GuideWizard() {
   };
 
   return (
-    <Paper elevation={3} style={{ maxWidth: 800, margin: '0 auto', padding: 32, borderRadius: 16 }}>
-      <Typography variant="h4" align="center" gutterBottom>
+    <Paper elevation={3} style={{ maxWidth: 800, margin: '0 auto', padding: '16px', borderRadius: 16 }}>
+      <Typography variant="h4" align="center" gutterBottom sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
         Nuevo Envío
       </Typography>
-      <Stepper activeStep={activeStep} style={{ marginBottom: 32 }}>
+      <Stepper activeStep={activeStep} style={{ marginBottom: 32 }} sx={{ '& .MuiStepLabel-label': { fontSize: { xs: '0.75rem', sm: '0.875rem' } } }}>
         <Step><StepLabel>Datos de Guía</StepLabel></Step>
         <Step><StepLabel>Paquete</StepLabel></Step>
         <Step><StepLabel>Revisión</StepLabel></Step>
         <Step><StepLabel>Descarga</StepLabel></Step>
       </Stepper>
 
-      <Box sx={{ minHeight: 300 }}>
+      <Box sx={{ minHeight: 300, padding: { xs: 0, sm: 16 } }}>
         {renderStepContent(activeStep)}
       </Box>
 

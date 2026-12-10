@@ -277,7 +277,7 @@ export function Reports() {
               columns={courierColumns}
               dataSource={DUMMY_COURIER_SUMMARY}
               pagination={false}
-              scroll={{ x: 600 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>
@@ -287,7 +287,7 @@ export function Reports() {
               columns={shipmentColumns}
               dataSource={DUMMY_SHIPMENTS}
               pagination={{ pageSize: 10 }}
-              scroll={{ x: 600 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>

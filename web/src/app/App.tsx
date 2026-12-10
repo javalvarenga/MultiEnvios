@@ -163,7 +163,7 @@ function ShipmentsHistory() {
           rowKey="id"
           loading={loading}
           pagination={{ pageSize: 10 }}
-          scroll={{ x: 600 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </div>
