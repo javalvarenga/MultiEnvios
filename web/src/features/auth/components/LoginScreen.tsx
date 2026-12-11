@@ -10,8 +10,8 @@ interface LoginScreenProps {
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
-  const [email, setEmail] = useState("demo@multienvios.gt");
-  const [password, setPassword] = useState("demo123");
+  const [email, setEmail] = useState("admin@example.com");
+  const [password, setPassword] = useState("password123");
   const [loading, setLoading] = useState(false);
   const { message } = AntApp.useApp();
 
@@ -81,7 +81,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             Ingresar
           </Button>
           <Text type="secondary" style={{ textAlign: "center", fontSize: 12 }}>
-            Usuario demo: demo@multienvios.gt / demo123
+            Usuario demo: admin@example.com / password123
           </Text>
         </div>
       </Card>

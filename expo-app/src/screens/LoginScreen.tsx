@@ -19,8 +19,8 @@ import type { RootStackParamList } from "../types";
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
 export default function LoginScreen({ navigation }: Props) {
-  const [email, setEmail] = useState("demo@multienvios.gt");
-  const [password, setPassword] = useState("demo123");
+  const [email, setEmail] = useState("admin@example.com");
+  const [password, setPassword] = useState("password123");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -66,7 +66,7 @@ export default function LoginScreen({ navigation }: Props) {
               style={styles.input}
               value={email}
               onChangeText={setEmail}
-              placeholder="demo@multienvios.gt"
+              placeholder="admin@example.com"
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -99,7 +99,7 @@ export default function LoginScreen({ navigation }: Props) {
             </TouchableOpacity>
 
             <Text style={styles.hint}>
-              Usuario demo: demo@multienvios.gt / demo123
+              Usuario demo: admin@example.com / password123
             </Text>
           </View>
         </ScrollView>
