@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<title>Diagnóstico diag-d59ce843</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:2rem;background:#0f1419;color:#e7ecf3}
+  h1{font-size:1.4rem}
+  .badge{display:inline-block;padding:.25rem .6rem;border-radius:4px;background:#243044}
+  table{border-collapse:collapse;width:100%;margin-top:1rem}
+  th,td{border:1px solid #2a3548;padding:.5rem;text-align:left;font-size:.9rem}
+  th{background:#1a2332}
+  .st-passed{color:#3dd68c}.st-failed{color:#ff6b6b}.st-blocked{color:#f0b429}
+  a{color:#6cb6ff}
+</style>
+</head>
+<body>
+  <h1>Diagnóstico funcional — MultiEnvios</h1>
+  <p><span class="badge">FALLIDO</span>
+  0/1 OK · fallidos 1 · bloqueados 0</p>
+  <p>ID: <code>diag-d59ce843</code> · 2026-12-03T04:29:03.050Z → 2026-12-03T04:29:04.923Z</p>
+  
+  <table>
+    <thead><tr><th>ID</th><th>Escenario</th><th>Spec</th><th>Estado</th><th>Video</th><th>Error</th></tr></thead>
+    <tbody><tr>
+  <td>s1</td>
+  <td>suite</td>
+  <td>cypress/e2e/auth.cy.ts,cypress/e2e/shipments.cy.ts</td>
+  <td class="st-failed">failed</td>
+  <td>—</td>
+  <td>exit 1</td>
+</tr></tbody>
+  </table>
+</body>
+</html>
