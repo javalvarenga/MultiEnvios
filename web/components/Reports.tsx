@@ -288,6 +288,9 @@ export function Reports() {
               dataSource={DUMMY_SHIPMENTS}
               pagination={{ pageSize: 10 }}
               scroll={{ x: 600 }}
+              locale={{
+                emptyText: "No hay envíos disponibles. Prueba a crear uno.",
+              }}
             />
           </Card>
         </Col>

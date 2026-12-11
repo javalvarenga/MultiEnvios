@@ -147,8 +147,8 @@ function ShipmentsHistory() {
   ];
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div>
         <Title level={2} style={{ margin: 0 }}>
           Historial de Envíos
         </Title>
@@ -164,6 +164,9 @@ function ShipmentsHistory() {
           loading={loading}
           pagination={{ pageSize: 10 }}
           scroll={{ x: 600 }}
+          locale={{
+            emptyText: "No hay envíos disponibles. Prueba a crear uno.",
+          }}
         />
       </Card>
     </div>
