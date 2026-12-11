@@ -6,7 +6,12 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
 
   if (!email || typeof email !== "string" ||
       !password || typeof password !== "string") {
-    res.status(400).json({ error: "Email y contraseña son requeridos", detail: "Ambos campos deben ser proporcionados y deben ser cadenas de texto" });
+    res.status(400).json({ 
+      error: "Email y contraseña son requeridos", 
+      detail: "Ambos campos deben ser proporcionados y deben ser cadenas de texto",
+      errorCode: "VALIDATION_ERROR",
+      suggestion: "Check input fields"
+    });
     return;
   }
 
@@ -16,7 +21,12 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
   } catch (err) {
     console.error("login error:", err);
     if (err instanceof Error && (err.message === 'Usuario no encontrado' || err.message === 'Contraseña incorrecta')) {
-      res.status(401).json({ error: 'Autenticación fallida', detail: err.message });
+      res.status(401).json({ 
+        error: 'Autenticación fallida', 
+        detail: err.message,
+        errorCode: "AUTH_FAILURE",
+        suggestion: "Check username/password"
+      });
       return;
     }
     res.status(500).json({ error: 'Error interno del servidor', detail: err instanceof Error ? err.message : 'Error desconocido' });
