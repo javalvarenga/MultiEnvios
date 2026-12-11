@@ -7,9 +7,11 @@ import { settingsRouter } from './settings.js';
 
 export const router = Router();
 
-router.get('/health', (_req, res) => {
-  res.json({ status: "ok" });
+// Health check endpoint to verify API status
+router.get('/health/ping', (_req, res) => {
+  res.status(200).json({ ok: true });
 });
+
 
 router.use('/auth', authRouter);
 router.use('/shipments', shipmentRouter);
