@@ -6,7 +6,7 @@ import type { PackageType } from "../models/types.js";
 const VALID_PACKAGE_TYPES: PackageType[] = ["package", "envelope", "other"];
 
 export async function createShipmentHandler(req: AuthedRequest, res: Response): Promise<void> {
-  const { recipientName, address, packages } = req.body ?? {};
+  const { recipientName, address, label_text, packages } = req.body ?? {};
 
   if (!recipientName || typeof recipientName !== "string") {
     res.status(400).json({ error: "El nombre del destinatario es requerido" });
@@ -49,7 +49,13 @@ export async function createShipmentHandler(req: AuthedRequest, res: Response): 
   }
 
   try {
-    const shipment = await createShipment(req.userId!, recipientName, address, packages);
+    const shipment = await createShipment(
+      req.userId!,
+      recipientName,
+      address,
+      packages,
+      typeof label_text === "string" ? label_text : undefined,
+    );
     res.status(201).json(shipment);
   } catch (err) {
     console.error("createShipment error:", err);

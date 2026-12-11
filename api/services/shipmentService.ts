@@ -10,6 +10,7 @@ export async function createShipment(
   recipientName: string,
   address: string,
   packages: Array<Omit<Package, "id">>,
+  label_text?: string,
 ): Promise<Shipment> {
   const packagesWithIds: Package[] = packages.map((pkg) => ({
     ...pkg,
@@ -21,6 +22,7 @@ export async function createShipment(
     userId,
     recipientName,
     address,
+    label_text,
     packages: packagesWithIds,
     status: "pending",
     cost: SHIPMENT_COST,
