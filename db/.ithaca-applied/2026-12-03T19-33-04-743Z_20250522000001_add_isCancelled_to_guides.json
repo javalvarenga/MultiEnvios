@@ -1,0 +1,7 @@
+{
+  "appliedAt": "2026-12-03T19:33:04.744Z",
+  "database": "Multienvios",
+  "sourcePath": "api/db/migrations/20250522000001_add_isCancelled_to_guides.sql",
+  "executed": 0,
+  "statementCount": 1
+}
