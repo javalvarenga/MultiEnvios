@@ -8,33 +8,50 @@ import type { Guide } from "../models/types.js";
  * and parentheses inside the content must be escaped to keep the stream valid.
  */
 function escapePdfText(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+/**
+ * Formats a list of labels and values into a formatted PDF text block.
+ */
+function formatSection(title: string, fields: { label: string; value: string | number | null | undefined }[]): string[] {
+  const section: string[] = [title];
+  fields.forEach(({ label, value }) => {
+    const displayValue = value ?? "-";
+    section.push(`  ${label}: ${displayValue}`);
+  });
+  section.push(""); // Empty line after section
+  return section;
 }
 
 export function generateGuidePdf(guide: Guide): Buffer {
   const lines: string[] = [
     `MultiEnviosGT - Guia de Envio`,
-    ``,
+    "",
     `Numero de guia: ${guide.trackingNumber}`,
     `Courier: ${guide.courier}`,
     `Estado: ${guide.status}`,
     `Costo: Q${guide.cost.toFixed(2)}`,
     `Fecha: ${guide.createdAt}`,
-    ``,
-    `Destinatario`,
-    `  Nombre: ${guide.recipient.name}`,
-    `  Telefono: ${guide.recipient.phone}`,
-    `  Departamento: ${guide.recipient.department}`,
-    `  Municipio: ${guide.recipient.municipality}`,
-    `  Direccion: ${guide.recipient.address}`,
-    `  Referencia: ${guide.recipient.reference ?? "-"}`,
-    ``,
-    `Pedido`,
-    `  Descripcion: ${guide.parcel.description}`,
-    `  Cantidad: ${guide.parcel.quantity}`,
-    `  Valor contra entrega: Q${guide.parcel.codAmount.toFixed(2)}`,
-    `  Peso: ${guide.parcel.weight} kg`,
-    `  Tipo de envio: ${guide.parcel.type}`,
+    "",
+    ...formatSection("Destinatario", [
+      { label: "Nombre", value: guide.recipient.name },
+      { label: "Telefono", value: guide.recipient.phone },
+      { label: "Departamento", value: guide.recipient.department },
+      { label: "Municipio", value: guide.recipient.municipality },
+      { label: "Direccion", value: guide.recipient.address },
+      { label: "Referencia", value: guide.recipient.reference },
+    ]),
+    ...formatSection("Pedido", [
+      { label: "Descripcion", value: guide.parcel.description },
+      { label: "Cantidad", value: guide.parcel.quantity },
+      { label: "Valor contra entrega", value: `Q${guide.parcel.codAmount.toFixed(2)}` },
+      { label: "Peso", value: `${guide.parcel.weight} kg` },
+      { label: "Tipo de envio", value: guide.parcel.type },
+    ]),
   ];
 
   const fontSize = 12;
