@@ -162,6 +162,11 @@ function ShipmentsHistory() {
           dataSource={guides}
           rowKey="id"
           loading={loading}
+          locale={{
+            loadingBar: {
+              loading: "Cargando...",
+            },
+          }}
           pagination={{ pageSize: 10 }}
           scroll={{ x: 600 }}
         />
