@@ -58,6 +58,9 @@ function ShipmentsHistory() {
   }, [message]);
 
   const handleCancel = async (id: string) => {
+    if (!window.confirm("¿Está seguro de que desea anular esta guía? Esta acción no se puede deshacer.")) {
+      return;
+    }
     setCancellingId(id);
     try {
       const updated = await cancelGuide(id);
