@@ -28,7 +28,7 @@ import { ConfigScreen } from "./components/ConfigScreen";
 import { LoginScreen } from "./components/LoginScreen";
 import { getToken, getUser, getUserId, logout } from "./auth";
 import type { GuideRecord } from "./api";
-import { getGuides, cancelGuide } from "./guidesStorage";
+import { getGuides, cancelGuide, deleteGuide } from "./guidesStorage";
 
 const { Sider, Header, Content } = Layout;
 const { Title, Paragraph } = Typography;
@@ -58,6 +58,9 @@ function ShipmentsHistory() {
   }, [message]);
 
   const handleCancel = async (id: string) => {
+    if (!window.confirm("¿Está seguro de que desea anular esta guía? Esta acción no se puede deshacer.")) {
+      return;
+    }
     setCancellingId(id);
     try {
       const updated = await cancelGuide(id);
@@ -71,6 +74,22 @@ function ShipmentsHistory() {
       }
     } catch {
       message.error("No se pudo anular la guía");
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("¿Está seguro de que desea ELIMINAR permanentemente esta guía? Esta acción no se puede deshacer.")) {
+      return;
+    }
+    setCancellingId(id); // Reusing cancellingId for loading state of delete
+    try {
+      await deleteGuide(id);
+      setGuides((prev) => prev.filter((g) => g.id !== id));
+      message.success("Guía eliminada correctamente");
+    } catch {
+      message.error("No se pudo eliminar la guía");
     } finally {
       setCancellingId(null);
     }
