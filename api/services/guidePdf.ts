@@ -8,7 +8,12 @@ import type { Guide } from "../models/types.js";
  * and parentheses inside the content must be escaped to keep the stream valid.
  */
 function escapePdfText(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const replacements: [RegExp, string][] = [
+    [/\\/g, "\\\\"],
+    [/\(/g, "\\("],
+    [/\)/g, "\\)"],
+  ];
+  return replacements.reduce((acc, [regex, replacement]) => acc.replace(regex, replacement), text);
 }
 
 export function generateGuidePdf(guide: Guide): Buffer {
