@@ -18,14 +18,15 @@ export interface CourierConfig {
   remitente: string;
   usuario: string;
   password: string;
-  codigoCredito: string;
-  formatoImpresion: string;
-  codigoPobladoOrigen: string;
-  direccionOrigen: string;
-  telefonoOrigen: string;
-  hostServicio: string;
-  urlGeneracion: string;
-  urlCancelacion: string;
+  originTown: string;
+  originAddress: string;
+  originPhone: string;
+  sender: string;
+  creditCode: string;
+  printFormat: string;
+  host: string;
+  soapActionGenerateGuide: string;
+  soapActionCancelGuide: string;
 }
 
 interface EditCourierModalProps {
@@ -103,16 +104,19 @@ export function EditCourierModal({
         <Form.Item name="remitente" label="Remitente">
           <Input />
         </Form.Item>
+        <Form.Item name="sender" label="Sender">
+          <Input />
+        </Form.Item>
         <Form.Item name="usuario" label="Usuario">
           <Input />
         </Form.Item>
         <Form.Item name="password" label="Contraseña">
           <Input.Password />
         </Form.Item>
-        <Form.Item name="codigoCredito" label="Código de crédito">
+        <Form.Item name="creditCode" label="Código de crédito">
           <Input />
         </Form.Item>
-        <Form.Item name="formatoImpresion" label="Formato de impresión">
+        <Form.Item name="printFormat" label="Formato de impresión">
           <Select
             options={[
               { value: "1", label: "1" },
@@ -121,22 +125,22 @@ export function EditCourierModal({
             ]}
           />
         </Form.Item>
-        <Form.Item name="codigoPobladoOrigen" label="Código poblado origen">
+        <Form.Item name="originTown" label="Código poblado origen">
           <Input />
         </Form.Item>
-        <Form.Item name="direccionOrigen" label="Dirección origen">
+        <Form.Item name="originAddress" label="Dirección origen">
           <Input />
         </Form.Item>
-        <Form.Item name="telefonoOrigen" label="Teléfono origen">
+        <Form.Item name="originPhone" label="Teléfono origen">
           <Input />
         </Form.Item>
-        <Form.Item name="hostServicio" label="Host del servicio">
+        <Form.Item name="host" label="Host del servicio">
           <Input placeholder="https://api.courier.com" />
         </Form.Item>
-        <Form.Item name="urlGeneracion" label="URL servicio de generación">
+        <Form.Item name="soapActionGenerateGuide" label="URL servicio de generación">
           <Input placeholder="/guias/generar" />
         </Form.Item>
-        <Form.Item name="urlCancelacion" label="URL servicio de cancelación">
+        <Form.Item name="soapActionCancelGuide" label="URL servicio de cancelación">
           <Input placeholder="/guias/cancelar" />
         </Form.Item>
       </Form>
