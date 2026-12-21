@@ -4,9 +4,13 @@ import { login, register } from "../services/authService.js";
 export async function loginHandler(req: Request, res: Response): Promise<void> {
   const { email = "admin@example.com", password } = req.body ?? {};
 
-  if (!email || typeof email !== "string" ||
-      !password || typeof password !== "string") {
-    res.status(400).json({ error: "Email y contraseña son requeridos", detail: "Ambos campos deben ser proporcionados y deben ser cadenas de texto" });
+  if (!email || typeof email !== "string") {
+    res.status(400).json({ error: "Email es requerido y debe ser una cadena de texto" });
+    return;
+  }
+
+  if (!password || typeof password !== "string") {
+    res.status(400).json({ error: "Contraseña es requerida y debe ser una cadena de texto" });
     return;
   }
 
