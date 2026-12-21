@@ -164,13 +164,9 @@ UserSettings
 
 # Autenticación
 
-JWT
-
-Access Token
-
-Refresh Token
-
-Persistencia mediante HttpOnly Cookies.
+* **Login Exitoso:** Email y contraseña correctos devuelven un token JWT y datos del usuario con status 200.
+* **Fallas de Login:** Se retorna status 400 si faltan campos requeridos, 401 para credenciales incorrectas (usuario no encontrado o contraseña inválida) y 500 ante errores internos del servidor.
+* **Seguridad:** Uso de JWT para sesiones y validación de tokens mediante el servicio de autenticación.
 
 ---
 
