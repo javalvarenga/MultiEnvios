@@ -98,6 +98,9 @@ export function Dashboard() {
           <Typography variant="body2" color="text.secondary">
             Panel de control central de envíos (Modo Simulación)
           </Typography>
+          <Typography variant="body2" sx={{ mt: 1, color: "primary.main", fontWeight: 500 }}>
+            Para comenzar, crea un envío o revisa el listado de envíos existentes.
+          </Typography>
         </Box>
         <Button variant="contained" color="primary" size="small">
           Actualizar
