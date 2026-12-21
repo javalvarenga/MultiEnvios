@@ -16,6 +16,12 @@ export interface Package {
   quantity: number;
 }
 
+/**
+ * Represents a shipment in the system.
+ * - id: Unique identifier for the shipment.
+ * - status: Current delivery state (e.g., pending, shipped, delivered).
+ * - cost: Total cost calculated for the shipment.
+ */
 export interface Shipment {
   id: string;
   userId: string;
