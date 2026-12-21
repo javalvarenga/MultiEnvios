@@ -15,8 +15,7 @@ export async function listSettingsHandler(
 ): Promise<void> {
   try {
     const settings = await settingsRepository.list();
-    const activeSettings = settings.filter(s => s.isEnabled);
-    res.json(activeSettings);
+    res.json(settings);
   } catch (err) {
     console.error("listSettings error:", err);
     res.status(500).json({ error: "Error al listar la configuracion" });
