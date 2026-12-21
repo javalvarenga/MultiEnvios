@@ -16,6 +16,7 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
   } catch (err) {
     console.error("login error:", err);
     if (err instanceof Error && (err.message === 'Usuario no encontrado' || err.message === 'Contraseña incorrecta')) {
+      console.warn(`Failed login attempt for email: ${email}`);
       res.status(401).json({ error: 'Autenticación fallida', detail: err.message });
       return;
     }
