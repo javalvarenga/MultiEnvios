@@ -286,7 +286,10 @@ export function Reports() {
             <Table<ReportShipment>
               columns={shipmentColumns}
               dataSource={DUMMY_SHIPMENTS}
-              pagination={{ pageSize: 10 }}
+              pagination={{ 
+                pageSize: 10, 
+                showTotal: (total, range) => `Mostrando ${range[0]}-${range[1]} de ${total} envíos` 
+              }}
               scroll={{ x: 600 }}
             />
           </Card>
