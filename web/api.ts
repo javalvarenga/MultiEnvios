@@ -76,6 +76,7 @@ export interface GuideCreateInput {
   courierId?: number;
   recipient: GuideRecipient;
   parcel: GuideParcel;
+  labelText?: string;
 }
 
 /** Cabeceras de autenticación reutilizables para las llamadas a la API. */
@@ -116,6 +117,7 @@ export async function createGuideApi(
       courierId: input.courierId,
       recipient: input.recipient,
       parcel: input.parcel,
+      label_text: input.labelText,
     }),
   });
   if (!res.ok) throw new Error("No se pudo crear la guía");

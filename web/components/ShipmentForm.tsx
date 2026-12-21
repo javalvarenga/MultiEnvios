@@ -155,6 +155,7 @@ export function ShipmentForm() {
         courierId: Number(courierOption.value),
         recipient,
         parcel,
+        labelText: String(values.labelText ?? ""),
         status: "Pendiente",
         cost: 0,
       });

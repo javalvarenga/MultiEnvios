@@ -33,12 +33,14 @@ export async function createGuide(input: {
   status?: string;
   cost?: number;
   pdfSize?: number;
+  labelText?: string;
 }): Promise<GuideRecord> {
   const payload: GuideCreateInput = {
     courier: input.courier,
     courierId: input.courierId,
     recipient: input.recipient,
     parcel: input.parcel,
+    labelText: input.labelText,
   };
   return createGuideApi(payload);
 }
