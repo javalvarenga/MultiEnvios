@@ -1,0 +1,51 @@
+{
+  "diagnosticId": "diag-8eb65380",
+  "taskId": "live-1796186054145",
+  "goalId": "live-diag-goal",
+  "workspace": "MultiEnvios",
+  "startedAt": "2026-12-02T04:34:14.146Z",
+  "status": "COMPLETED",
+  "verdict": "VERIFIED",
+  "framework": "cypress",
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "blocked": 0,
+  "skipped": 0,
+  "specs": [
+    "cypress/e2e/features/auth/02-login-validation.cy.ts"
+  ],
+  "commit": "7dbccfb",
+  "baseUrl": "http://127.0.0.1:44735",
+  "scenarios": [
+    {
+      "id": "s1",
+      "name": "muestra error con credenciales inválidas",
+      "specFile": "02-login-validation.cy.ts",
+      "status": "passed",
+      "video": "videos/02-login-validation.cy.ts.mp4",
+      "screenshots": []
+    },
+    {
+      "id": "s2",
+      "name": "All specs passed!                        00:02        1        1        -        -        -",
+      "specFile": "02-login-validation.cy.ts",
+      "status": "passed",
+      "video": "videos/02-login-validation.cy.ts.mp4",
+      "screenshots": []
+    }
+  ],
+  "finishedAt": "2026-12-02T04:34:25.207Z",
+  "artifacts": {
+    "videos": [
+      "videos/02-login-validation.cy.ts.mp4"
+    ],
+    "screenshots": [],
+    "logs": [
+      "logs/cypress.log"
+    ],
+    "reportJson": "report.json",
+    "summaryMd": "summary.md",
+    "reportHtml": "report.html"
+  }
+}
