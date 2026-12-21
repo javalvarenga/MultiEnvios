@@ -22,3 +22,7 @@ pnpm dev      # http://localhost:8001
 pnpm build
 pnpm preview
 ```
+
+Proyecto desarrollado para la gestión de envíos en Guatemala.
+Este proyecto utiliza una arquitectura desacoplada entre el backend y el frontend.
+La documentación detallada se encuentra en el repositorio.
