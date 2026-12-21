@@ -13,7 +13,14 @@ function toSafeGuide(guide: Guide): SafeGuide {
 export async function createGuideHandler(req: AuthedRequest, res: Response): Promise<void> {
   const { courier, courierId, recipient, parcel } = (req.body ?? {}) as Partial<GuideInput>;
 
-  if (!courier || typeof courier !== "string" || !isValidCourier(courier)) {
+  if (!courier || typeof courier !== "string") {
+    res.status(400).json({ error: "El courier es requerido y debe ser valido" });
+    return;
+  }
+ 
+  const normalizedCourier = courier.trim().toLowerCase().replace(/\s+/g, "_");
+ 
+  if (!isValidCourier(normalizedCourier)) {
     res.status(400).json({ error: "El courier es requerido y debe ser valido" });
     return;
   }
@@ -86,7 +93,7 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
 
   try {
     const guide = await createGuide(req.userId!, {
-      courier,
+      courier: normalizedCourier,
       courierId: typeof courierId === "number" ? courierId : 1,
       recipient: { name, phone, department, municipality, address, reference },
       parcel: { description, quantity, codAmount, weight, type },

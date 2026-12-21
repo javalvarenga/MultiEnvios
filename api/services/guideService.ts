@@ -81,5 +81,5 @@ export async function deleteGuide(
 }
 
 export function isValidCourier(courier: string): courier is CourierType {
-  return COURIER_TYPES.includes(courier as CourierType);
+  return COURIER_TYPES.includes(courier as CourierType) || courier === "cargo_expreso";
 }
