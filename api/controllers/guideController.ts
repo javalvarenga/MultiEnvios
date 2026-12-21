@@ -1,7 +1,7 @@
 import type { Response } from "express";
 import type { AuthedRequest } from "../middleware/auth.js";
 import { createGuide, getGuide, listGuides, cancelGuide, deleteGuide, isValidCourier } from "../services/guideService.js";
-import type { Guide, GuideInput } from "../models/types.js";
+import type { Guide, GuideInput, CourierType } from "../models/types.js";
 
 type SafeGuide = Omit<Guide, "pdf"> & { pdfSize: number };
 
@@ -93,7 +93,7 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
 
   try {
     const guide = await createGuide(req.userId!, {
-      courier: normalizedCourier,
+      courier: normalizedCourier as CourierType,
       courierId: typeof courierId === "number" ? courierId : 1,
       recipient: { name, phone, department, municipality, address, reference },
       parcel: { description, quantity, codAmount, weight, type },
