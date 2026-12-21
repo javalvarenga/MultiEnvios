@@ -16,10 +16,11 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
   } catch (err) {
     console.error("login error:", err);
     if (err instanceof Error && (err.message === 'Usuario no encontrado' || err.message === 'Contraseña incorrecta')) {
-      res.status(401).json({ error: 'Autenticación fallida', detail: err.message });
+      const code = err.message === 'Usuario no encontrado' ? 'USER_NOT_FOUND' : 'INVALID_PASSWORD';
+      res.status(401).json({ error: 'Autenticación fallida', detail: err.message, code });
       return;
     }
-    res.status(500).json({ error: 'Error interno del servidor', detail: err instanceof Error ? err.message : 'Error desconocido' });
+    res.status(500).json({ error: 'Error interno del servidor', detail: err instanceof Error ? err.message : 'Error desconocido', code: 'INTERNAL_ERROR' });
   }
 }
 
