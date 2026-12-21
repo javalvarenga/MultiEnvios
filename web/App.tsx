@@ -11,6 +11,8 @@ import {
   Dropdown,
   Avatar,
   App as AntApp,
+  Popconfirm,
+
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -131,15 +133,21 @@ function ShipmentsHistory() {
           <Button type="text" size="small" icon={<EyeOutlined />} />
           <Button type="text" size="small" icon={<PrinterOutlined />} />
           {!record.isCancelled && (
-            <Button
-              type="text"
-              size="small"
-              danger
-              loading={cancellingId === record.id}
-              onClick={() => handleCancel(record.id)}
+            <Popconfirm
+              title="¿Está seguro de que desea anular esta guía? Esta acción no se puede deshacer."
+              onConfirm={() => handleCancel(record.id)}
+              okText="Sí"
+              cancelText="No"
             >
-              Anular
-            </Button>
+              <Button
+                type="text"
+                size="small"
+                danger
+                loading={cancellingId === record.id}
+              >
+                Anular
+              </Button>
+            </Popconfirm>
           )}
         </Space>
       ),
