@@ -159,7 +159,7 @@ export function ShipmentForm() {
         cost: 0,
       });
       console.log("Guía generada:", guide);
-      message.success(`Guía ${guide.trackingNumber} creada con éxito`);
+      message.success(`Número de seguimiento: ${guide.trackingNumber} creada con éxito`);
       form.resetFields();
       setPackages([]);
       resetPkgFields();
