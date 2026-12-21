@@ -22,3 +22,11 @@ pnpm dev      # http://localhost:8001
 pnpm build
 pnpm preview
 ```
+
+## Mobile (Expo)
+
+```bash
+cd expo-app
+pnpm install
+pnpm start
+```
