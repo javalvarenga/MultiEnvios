@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import {
   Layout,
   Button,
+  Popconfirm,
   Drawer,
   Table,
   Tag,
@@ -131,15 +132,22 @@ function ShipmentsHistory() {
           <Button type="text" size="small" icon={<EyeOutlined />} />
           <Button type="text" size="small" icon={<PrinterOutlined />} />
           {!record.isCancelled && (
-            <Button
-              type="text"
-              size="small"
-              danger
-              loading={cancellingId === record.id}
-              onClick={() => handleCancel(record.id)}
+            <Popconfirm
+              title="Anular guía"
+              description="¿Estás seguro de que deseas anular esta guía? Esta acción no se puede deshacer."
+              onConfirm={() => handleCancel(record.id)}
+              okText="Sí, anular"
+              cancelText="Cancelar"
             >
-              Anular
-            </Button>
+              <Button
+                type="text"
+                size="small"
+                danger
+                loading={cancellingId === record.id}
+              >
+                Anular
+              </Button>
+            </Popconfirm>
           )}
         </Space>
       ),
