@@ -161,7 +161,7 @@ function ShipmentsHistory() {
           columns={columns}
           dataSource={guides}
           rowKey="id"
-          loading={loading}
+          loading={{ spinning: loading, tip: "Cargando envíos..." }}
           pagination={{ pageSize: 10 }}
           scroll={{ x: 600 }}
         />
