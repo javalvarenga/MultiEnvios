@@ -1,6 +1,6 @@
 {
   "e2e": {
-    "baseUrl": "http://localhost:5173",
+    "baseUrl": "http://localhost:8000",
     "video": true,
     "viewportWidth": 1280,
     "viewportHeight": 720,
