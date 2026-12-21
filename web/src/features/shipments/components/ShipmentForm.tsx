@@ -21,8 +21,9 @@ import {
   DeleteOutlined,
   EditOutlined,
 } from "@ant-design/icons";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createGuide } from "../../../shared/guidesStorage";
+import { fetchCourierSettings } from "../../../shared/api";
 import type { GuideRecipient, GuideParcel } from "../../../shared/api";
 
 const { Title, Paragraph, Text } = Typography;
@@ -41,11 +42,11 @@ const PACKAGE_TYPE_OPTIONS = [
   { value: "Otros", label: "Otros" },
 ];
 
-const COURIER_OPTIONS = [
-  { value: "1", label: "Cargo Expreso" },
-  { value: "2", label: "Forza" },
-  { value: "3", label: "Guatex" },
-];
+const COURIER_MAP: Record<string, string> = {
+  "1": "Cargo Expreso",
+  "2": "Forza",
+  "3": "Guatex",
+};
 
 let packageKeyCounter = 0;
 
@@ -55,7 +56,32 @@ export function ShipmentForm() {
 
   const [packages, setPackages] = useState<PackageItem[]>([]);
   const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [courierId, setCourierId] = useState<string>("1");
+  const [courierOptions, setCourierOptions] = useState<{ value: string; label: string }[]>([]);
+  const [courierId, setCourierId] = useState<string>("");
+
+  useEffect(() => {
+    async function loadCouriers() {
+      try {
+        const settings = await fetchCourierSettings();
+        const enabledCouriers = settings
+          .filter((s) => s.isEnabled)
+          .map((s) => {
+            const id = Object.keys(COURIER_MAP).find((k) => COURIER_MAP[k] === s.courier);
+            return {
+              value: id || "unknown",
+              label: s.courier,
+            };
+          });
+        setCourierOptions(enabledCouriers);
+        if (enabledCouriers.length > 0) {
+          setCourierId(enabledCouriers[0].value);
+        }
+      } catch (err) {
+        message.error("No se pudieron cargar los couriers habilitados");
+      }
+    }
+    loadCouriers();
+  }, [message]);
 
   // Campos del formulario de paquete
   const [pkgType, setPkgType] = useState<string>("Paquete");
@@ -148,7 +174,11 @@ export function ShipmentForm() {
       type: packages[0]?.type ?? "Paquete",
     };
     const courierOption =
-      COURIER_OPTIONS.find((c) => c.value === courierId) ?? COURIER_OPTIONS[0];
+      courierOptions.find((c) => c.value === courierId) ?? courierOptions[0];
+    if (!courierOption) {
+      message.error("Debe seleccionar un courier habilitado");
+      return;
+    }
     try {
       const guide = await createGuide({
         courier: courierOption.label,
@@ -238,7 +268,7 @@ export function ShipmentForm() {
             <Select
               value={courierId}
               onChange={setCourierId}
-              options={COURIER_OPTIONS}
+              options={courierOptions}
               placeholder="Seleccione un courier"
             />
           </Form.Item>
