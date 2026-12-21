@@ -11,6 +11,7 @@ import {
   Dropdown,
   Avatar,
   App as AntApp,
+  Modal,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -58,22 +59,30 @@ function ShipmentsHistory() {
   }, [message]);
 
   const handleCancel = async (id: string) => {
-    setCancellingId(id);
-    try {
-      const updated = await cancelGuide(id);
-      if (updated) {
-        setGuides((prev) =>
-          prev.map((g) => (g.id === id ? { ...g, isCancelled: true, status: "Anulada" } : g)),
-        );
-        message.success("Guía anulada correctamente");
-      } else {
-        message.error("No se pudo anular la guía");
-      }
-    } catch {
-      message.error("No se pudo anular la guía");
-    } finally {
-      setCancellingId(null);
-    }
+    Modal.confirm({
+      title: "Confirmar anulación",
+      content: "¿Está seguro de que desea anular esta guía? Esta acción no se puede deshacer.",
+      okText: "Confirmar",
+      cancelText: "Cancelar",
+      onOk: async () => {
+        setCancellingId(id);
+        try {
+          const updated = await cancelGuide(id);
+          if (updated) {
+            setGuides((prev) =>
+              prev.map((g) => (g.id === id ? { ...g, isCancelled: true, status: "Anulada" } : g)),
+            );
+            message.success("Guía anulada correctamente");
+          } else {
+            message.error("No se pudo anular la guía");
+          }
+        } catch {
+          message.error("No se pudo anular la guía");
+        } finally {
+          setCancellingId(null);
+        }
+      },
+    });
   };
 
   const columns: ColumnsType<GuideRecord> = [
