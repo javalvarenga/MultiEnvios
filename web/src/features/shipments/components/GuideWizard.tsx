@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Stepper,
   Step,
@@ -22,6 +22,7 @@ import {
 } from 'antd';
 import { SendOutlined, DownloadOutlined, LeftOutlined } from '@ant-design/icons';
 import { createGuide } from '../../../shared/guidesStorage';
+import { fetchCourierSettings } from '../../../shared/api';
 import type { GuideRecipient, GuideParcel } from '../../../shared/api';
 
 const PACKAGE_TYPE_OPTIONS = [
@@ -30,11 +31,11 @@ const PACKAGE_TYPE_OPTIONS = [
   { value: "Otros", label: "Otros" },
 ];
 
-const COURIER_OPTIONS = [
-  { value: "1", label: "Cargo Expreso" },
-  { value: "2", label: "Forza" },
-  { value: "3", label: "Guatex" },
-];
+const COURIER_MAP: Record<string, string> = {
+  "1": "Cargo Expreso",
+  "2": "Forza",
+  "3": "Guatex",
+};
 
 export function GuideWizard() {
   const { message } = AntApp.useApp();
@@ -42,6 +43,28 @@ export function GuideWizard() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [createdGuideId, setCreatedGuideId] = useState<string | null>(null);
+  const [courierOptions, setCourierOptions] = useState<{ value: string; label: string }[]>([]);
+
+  useEffect(() => {
+    async function loadCouriers() {
+      try {
+        const settings = await fetchCourierSettings();
+        const enabledCouriers = settings
+          .filter((s) => s.isEnabled)
+          .map((s) => {
+            const id = Object.keys(COURIER_MAP).find((k) => COURIER_MAP[k] === s.courier);
+            return {
+              value: id || "unknown",
+              label: s.courier,
+            };
+          });
+        setCourierOptions(enabledCouriers);
+      } catch (err) {
+        message.error("No se pudieron cargar los couriers habilitados");
+      }
+    }
+    loadCouriers();
+  }, [message]);
 
   const handleNext = () => setActiveStep((prev) => prev + 1);
   const handleBack = () => setActiveStep((prev) => prev - 1);
@@ -72,7 +95,11 @@ export function GuideWizard() {
         type: values.pkgType ?? "Paquete",
       };
 
-      const courierOption = COURIER_OPTIONS.find((c) => c.value === values.courier) ?? COURIER_OPTIONS[0];
+      const courierOption = courierOptions.find((c) => c.value === values.courier) ?? courierOptions[0];
+      if (!courierOption) {
+        message.error("Debe seleccionar un courier habilitado");
+        return;
+      }
 
       const guide = await createGuide({
         courier: courierOption.label,
@@ -106,10 +133,10 @@ export function GuideWizard() {
             <Form.Item
               label="Courier"
               name="courier"
-              initialValue="1"
+              initialValue={courierOptions.length > 0 ? courierOptions[0].value : undefined}
               rules={[{ required: true, message: "Seleccione un courier" }]}
             >
-              <Select options={COURIER_OPTIONS} />
+              <Select options={courierOptions} />
             </Form.Item>
             <Row gutter={16}>
               <Col xs={24} sm={12}>
@@ -205,15 +232,15 @@ export function GuideWizard() {
             </Form.Item>
             <Typography variant="body2" color="textSecondary" style={{ marginBottom: 16 }}>
               <strong>Dirección:</strong> {form.getFieldValue('address')}
-            </Typography>
+              </Typography>
             <Divider />
             <Typography variant="h6" gutterBottom>Detalle del Paquete</Typography>
             <Typography variant="body1">
               <strong>Contenido:</strong> {form.getFieldValue('pkgContent')}
-            </Typography>
+              </Typography>
             <Typography variant="body2">
               <strong>Peso:</strong> {form.getFieldValue('pkgWeight')} lb | <strong>Cantidad:</strong> {form.getFieldValue('pkgQuantity')}
-            </Typography>
+              </Typography>
           </Box>
         );
       case 3:

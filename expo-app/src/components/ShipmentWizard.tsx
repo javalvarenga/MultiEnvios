@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createShipment, type PackageInput, type PackageType } from "../api/shipments";
+import { fetchCourierSettings, type CourierSettings } from "../api/settings";
 
 const PACKAGE_TYPES: { value: PackageType; label: string }[] = [
   { value: "package", label: "Paquete" },
@@ -25,6 +26,7 @@ interface WizardState {
   address: string;
   phone: string;
   reference1: string;
+  courierId: string;
   pkgType: PackageType;
   pkgContent: string;
   pkgWeight: string;
@@ -36,6 +38,7 @@ const initialState: WizardState = {
   address: "",
   phone: "",
   reference1: "",
+  courierId: "",
   pkgType: "package",
   pkgContent: "",
   pkgWeight: "",
@@ -47,6 +50,28 @@ export default function ShipmentWizard() {
   const [formData, setFormData] = useState<WizardState>(initialState);
   const [submitting, setSubmitting] = useState(false);
   const [guideId, setGuideId] = useState<string | null>(null);
+  const [courierOptions, setCourierOptions] = useState<{ value: string; label: string }[]>([]);
+
+  useEffect(() => {
+    async function loadCouriers() {
+      try {
+        const settings = await fetchCourierSettings();
+        const enabledCouriers = settings
+          .filter((s) => s.isEnabled)
+          .map((s) => ({
+            value: s.courier,
+            label: s.courier,
+          }));
+        setCourierOptions(enabledCouriers);
+        if (enabledCouriers.length > 0) {
+          setFormData((prev) => ({ ...prev, courierId: enabledCouriers[0].value }));
+        }
+      } catch (err) {
+        Alert.alert("Error", "No se pudieron cargar los couriers habilitados");
+      }
+    }
+    loadCouriers();
+  }, []);
 
   const updateField = (field: keyof WizardState, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
