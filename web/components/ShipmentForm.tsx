@@ -324,7 +324,13 @@ export function ShipmentForm() {
                   value={pkgContent}
                   onChange={(e) => setPkgContent(e.target.value)}
                   placeholder="Ej: Ropa"
+                  status={(!pkgContent.trim() && (editingKey || packages.length === 0)) ? "error" : ""}
                 />
+                {(!pkgContent.trim() && (editingKey || packages.length === 0)) && (
+                  <Text type="danger" style={{ fontSize: "12px", display: "block", marginTop: 4 }}>
+                    El contenido es obligatorio
+                  </Text>
+                )}
               </Col>
               <Col xs={24} sm={5}>
                 <label style={{ display: "block", marginBottom: 4 }}>Peso (lb)</label>
@@ -335,7 +341,13 @@ export function ShipmentForm() {
                   step={0.1}
                   style={{ width: "100%" }}
                   placeholder="0.00"
+                  status={(pkgWeight === null || pkgWeight <= 0) ? "error" : ""}
                 />
+                {(pkgWeight === null || pkgWeight <= 0) && (
+                  <Text type="danger" style={{ fontSize: "12px", display: "block", marginTop: 4 }}>
+                    El peso es obligatorio
+                  </Text>
+                )}
               </Col>
               <Col xs={24} sm={4}>
                 <label style={{ display: "block", marginBottom: 4 }}>Cantidad</label>
@@ -345,7 +357,13 @@ export function ShipmentForm() {
                   min={1}
                   style={{ width: "100%" }}
                   placeholder="1"
+                  status={(pkgQuantity === null || pkgQuantity <= 0) ? "error" : ""}
                 />
+                {(pkgQuantity === null || pkgQuantity <= 0) && (
+                  <Text type="danger" style={{ fontSize: "12px", display: "block", marginTop: 4 }}>
+                    La cantidad es obligatoria
+                  </Text>
+                )}
               </Col>
               <Col xs={24} sm={3}>
                 <Button
