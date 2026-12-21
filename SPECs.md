@@ -164,13 +164,10 @@ UserSettings
 
 # Autenticación
 
-JWT
-
-Access Token
-
-Refresh Token
-
-Persistencia mediante HttpOnly Cookies.
+El flujo de login actual funciona así:
+- **Válido**: Retorna 200 con token JWT y datos del usuario.
+- **Datos faltantes**: Retorna 400 si falta el email o la contraseña.
+- **Inválido**: Retorna 401 con mensaje de "Autenticación fallida" si el email o la contraseña son incorrectos.
 
 ---
 
