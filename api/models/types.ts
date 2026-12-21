@@ -16,6 +16,13 @@ export interface Package {
   quantity: number;
 }
 
+/**
+ * Shipment represents a shipping request.
+ * Key fields:
+ * - id: Unique identifier of the shipment.
+ * - userId: Owner of the shipment.
+ * - status: Current delivery state.
+ */
 export interface Shipment {
   id: string;
   userId: string;
