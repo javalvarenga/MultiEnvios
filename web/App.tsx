@@ -58,6 +58,7 @@ function ShipmentsHistory() {
   }, [message]);
 
   const handleCancel = async (id: string) => {
+    if (!window.confirm("¿Anular esta guía?")) return;
     setCancellingId(id);
     try {
       const updated = await cancelGuide(id);
