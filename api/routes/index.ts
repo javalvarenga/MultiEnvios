@@ -7,8 +7,8 @@ import { settingsRouter } from './settings.js';
 
 export const router = Router();
 
-router.get('/health', (_req, res) => {
-  res.json({ status: "ok" });
+router.get('/health/ping', (_req, res) => {
+  res.json({ ok: true });
 });
 
 router.use('/auth', authRouter);
