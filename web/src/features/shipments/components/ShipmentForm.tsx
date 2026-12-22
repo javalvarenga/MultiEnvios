@@ -24,6 +24,7 @@ import {
 import { useState, useEffect } from "react";
 import { createGuide } from "../../../shared/guidesStorage";
 import { fetchCourierSettings } from "../../../shared/api";
+import { toCourierOptions, toGuideCourierKey } from "../../../shared/couriers";
 import type { GuideRecipient, GuideParcel } from "../../../shared/api";
 
 const { Title, Paragraph, Text } = Typography;
@@ -42,22 +43,6 @@ const PACKAGE_TYPE_OPTIONS = [
   { value: "Otros", label: "Otros" },
 ];
 
-const COURIER_MAP: Record<string, string> = {
-  "1": "Cargo Expreso",
-  "2": "Forza",
-  "3": "Guatex",
-};
-
-/**
- * Nombre con el que cada courier esta guardado en `integration_settings`
- * (clave de la tabla) y que el backend valida contra COURIER_TYPES.
- */
-const COURIER_KEY_MAP: Record<string, string> = {
-  "1": "cargo_expreso",
-  "2": "forza",
-  "3": "guatex",
-};
-
 let packageKeyCounter = 0;
 
 export function ShipmentForm() {
@@ -73,18 +58,9 @@ export function ShipmentForm() {
     async function loadCouriers() {
       try {
         const settings = await fetchCourierSettings();
-        const enabledCouriers = settings
-          .filter((s) => s.isEnabled)
-          .map((s) => {
-            const id = Object.keys(COURIER_KEY_MAP).find(
-              (k) => COURIER_KEY_MAP[k] === s.courier || COURIER_MAP[k] === s.courier,
-            );
-            return {
-              value: id || "unknown",
-              label: s.courier,
-            };
-          })
-          .filter((c) => c.value !== "unknown");
+        // Misma correccion que GuideWizard: la fila de CAEX llega como `caex`
+        // (clave de la Configuracion) y el mapeo anterior la descartaba.
+        const enabledCouriers = toCourierOptions(settings);
         setCourierOptions(enabledCouriers);
         if (enabledCouriers.length > 0) {
           setCourierId(enabledCouriers[0].value);
@@ -192,10 +168,9 @@ export function ShipmentForm() {
       message.error("Debe seleccionar un courier habilitado");
       return;
     }
-    // Se envia la clave que el backend valida (`cargo_expreso`), no el nombre
-    // para mostrar: con el nombre la API respondia 400 "El courier es
-    // requerido y debe ser valido".
-    const courierKey = COURIER_KEY_MAP[courierOption.value];
+    // Se envia la clave que el backend valida (`cargo_expreso` para la fila
+    // `caex`), no el nombre con que la guardo la Configuracion.
+    const courierKey = toGuideCourierKey(courierOption.value);
     if (!courierKey) {
       message.error("Debe seleccionar un courier habilitado");
       return;
