@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test tests/courierSelector.test.mjs",
     "cypress:run": "cypress run"
   },
   "dependencies": {
