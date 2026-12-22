@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { guideRepository } from "../repositories/guideRepository.js";
 import { userRepository } from "../repositories/userRepository.js";
+import { settingsRepository } from "../repositories/SettingsRepository.js";
 import { generateGuidePdf } from "./guidePdf.js";
 import type {
   Guide,
@@ -10,6 +11,7 @@ import type {
   CourierType,
 } from "../models/types.js";
 import { COURIER_TYPES } from "../models/types.js";
+import { toCourierSettingKey } from "../models/couriers.js";
 
 const GUIDE_COST = 30;
 
@@ -36,7 +38,7 @@ export async function createGuide(userId: string, input: GuideInput): Promise<Gu
     userId,
     trackingNumber: buildTrackingNumber(input.courier),
     courier: input.courier,
-    courierId: input.courierId ?? 1,
+    courierId: input.courierId,
     recipient,
     parcel,
     status: "created",
@@ -82,4 +84,16 @@ export async function deleteGuide(
 
 export function isValidCourier(courier: string): courier is CourierType {
   return COURIER_TYPES.includes(courier as CourierType) || courier === "cargo_expreso";
+}
+
+/**
+ * Comprueba que el courier tenga fila en `integration_settings` (la misma
+ * tabla que llena el selector de couriers de la pantalla de nueva guia).
+ * La tabla guarda el courier con la clave de la configuracion (`caex`,
+ * `forza`, `guatex`), no con el nombre del tipo de guia (`cargo_expreso`).
+ */
+export async function courierExists(courier: string): Promise<boolean> {
+  const settingKey = toCourierSettingKey(courier as CourierType);
+  const settings = await settingsRepository.list();
+  return settings.some((s) => s.courier === settingKey);
 }
