@@ -1,7 +1,16 @@
 import type { Response } from "express";
 import type { AuthedRequest } from "../middleware/auth.js";
-import { createGuide, getGuide, listGuides, cancelGuide, deleteGuide, isValidCourier } from "../services/guideService.js";
+import {
+  createGuide,
+  getGuide,
+  listGuides,
+  cancelGuide,
+  deleteGuide,
+  isValidCourier,
+  courierExists,
+} from "../services/guideService.js";
 import type { Guide, GuideInput, CourierType } from "../models/types.js";
+import { normalizeCourier } from "../models/couriers.js";
 
 type SafeGuide = Omit<Guide, "pdf"> & { pdfSize: number };
 
@@ -22,6 +31,19 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
  
   if (!isValidCourier(normalizedCourier)) {
     res.status(400).json({ error: "El courier es requerido y debe ser valido" });
+    return;
+  }
+
+  // Correccion (guideController.ts:30): el id del courier se silenciaba con
+  // `?? 1` y cualquier valor se persistia como valido sin comprobar que el
+  // courier existiera. Ahora se exige un id entero positivo y que el courier
+  // tenga fila en `integration_settings` (identificado por su nombre).
+  if (typeof courierId !== "number" || !Number.isInteger(courierId) || courierId < 1) {
+    res.status(400).json({ error: "El courier es requerido y debe ser valido" });
+    return;
+  }
+  if (!(await courierExists(normalizedCourier))) {
+    res.status(400).json({ error: "El courier no existe" });
     return;
   }
 
@@ -94,7 +116,7 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
   try {
     const guide = await createGuide(req.userId!, {
       courier: normalizedCourier as CourierType,
-      courierId: typeof courierId === "number" ? courierId : 1,
+      courierId,
       recipient: { name, phone, department, municipality, address, reference },
       parcel: { description, quantity, codAmount, weight, type },
     });

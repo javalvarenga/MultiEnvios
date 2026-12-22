@@ -118,7 +118,19 @@ export async function createGuideApi(
       parcel: input.parcel,
     }),
   });
-  if (!res.ok) throw new Error("No se pudo crear la guía");
+  if (!res.ok) {
+    // Correccion (api.ts:121): se descartaba el mensaje de validacion del
+    // backend (400 "El courier es requerido y debe ser valido", etc.) y la UI
+    // solo mostraba un texto fijo. Se propaga el `error` del cuerpo JSON.
+    let detail = "";
+    try {
+      const body = (await res.json()) as { error?: unknown };
+      if (body && typeof body.error === "string") detail = body.error;
+    } catch {
+      // Respuesta sin JSON: se usa el mensaje generico.
+    }
+    throw new Error(detail || "No se pudo crear la guía");
+  }
   const id = res.headers.get("X-Guide-Id");
   if (!id) throw new Error("No se pudo crear la guía");
   return fetchGuide(id);

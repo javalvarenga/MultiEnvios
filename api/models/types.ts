@@ -55,7 +55,7 @@ export interface GuideParcel {
 
 export interface GuideInput {
   courier: CourierType;
-  courierId?: number;
+  courierId: number;
   recipient: GuideRecipient;
   parcel: GuideParcel;
 }

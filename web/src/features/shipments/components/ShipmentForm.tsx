@@ -48,6 +48,16 @@ const COURIER_MAP: Record<string, string> = {
   "3": "Guatex",
 };
 
+/**
+ * Nombre con el que cada courier esta guardado en `integration_settings`
+ * (clave de la tabla) y que el backend valida contra COURIER_TYPES.
+ */
+const COURIER_KEY_MAP: Record<string, string> = {
+  "1": "cargo_expreso",
+  "2": "forza",
+  "3": "guatex",
+};
+
 let packageKeyCounter = 0;
 
 export function ShipmentForm() {
@@ -66,12 +76,15 @@ export function ShipmentForm() {
         const enabledCouriers = settings
           .filter((s) => s.isEnabled)
           .map((s) => {
-            const id = Object.keys(COURIER_MAP).find((k) => COURIER_MAP[k] === s.courier);
+            const id = Object.keys(COURIER_KEY_MAP).find(
+              (k) => COURIER_KEY_MAP[k] === s.courier || COURIER_MAP[k] === s.courier,
+            );
             return {
               value: id || "unknown",
               label: s.courier,
             };
-          });
+          })
+          .filter((c) => c.value !== "unknown");
         setCourierOptions(enabledCouriers);
         if (enabledCouriers.length > 0) {
           setCourierId(enabledCouriers[0].value);
@@ -179,9 +192,17 @@ export function ShipmentForm() {
       message.error("Debe seleccionar un courier habilitado");
       return;
     }
+    // Se envia la clave que el backend valida (`cargo_expreso`), no el nombre
+    // para mostrar: con el nombre la API respondia 400 "El courier es
+    // requerido y debe ser valido".
+    const courierKey = COURIER_KEY_MAP[courierOption.value];
+    if (!courierKey) {
+      message.error("Debe seleccionar un courier habilitado");
+      return;
+    }
     try {
       const guide = await createGuide({
-        courier: courierOption.label,
+        courier: courierKey,
         courierId: Number(courierOption.value),
         recipient,
         parcel,
@@ -193,8 +214,9 @@ export function ShipmentForm() {
       form.resetFields();
       setPackages([]);
       resetPkgFields();
-    } catch {
-      message.error("No se pudo crear la guía");
+    } catch (err) {
+      const apiMessage = err instanceof Error ? err.message : "";
+      message.error(apiMessage || "No se pudo crear la guía");
     }
   };
 

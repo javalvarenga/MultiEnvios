@@ -6,14 +6,29 @@ interface GuideRow {
   userId: string;
   trackingNumber: string;
   courier: string;
-  courierId: number;
-  recipient: string;
-  parcel: string;
+  /** Columna real de `guides`: `courier_id` (ver 20250523000001_add_courier_id_to_guides.sql). */
+  courier_id: number;
+  /**
+   * mysql2 entrega las columnas JSON ya parseadas (objeto) con `pool.query`;
+   * llegan como string solo si el pool se configura con `jsonStrings`.
+   */
+  recipient: GuideRecipient | string;
+  parcel: GuideParcel | string;
   status: string;
   cost: number;
   pdf: Buffer;
   createdAt: Date;
   isCancelled: number;
+}
+
+/**
+ * Normaliza una columna JSON al objeto que consume la API. Acepta la forma
+ * ya parseada por mysql2 y la cadena (misma logica que
+ * SettingsRepository.parseJsonColumn para `integration_settings.config`).
+ */
+function parseJsonColumn<T>(value: T | string): T {
+  if (typeof value === "string") return JSON.parse(value) as T;
+  return value;
 }
 
 function toGuide(row: GuideRow): Guide {
@@ -22,9 +37,9 @@ function toGuide(row: GuideRow): Guide {
     userId: row.userId,
     trackingNumber: row.trackingNumber,
     courier: row.courier as CourierType,
-    courierId: Number(row.courierId),
-    recipient: JSON.parse(row.recipient) as GuideRecipient,
-    parcel: JSON.parse(row.parcel) as GuideParcel,
+    courierId: Number(row.courier_id),
+    recipient: parseJsonColumn<GuideRecipient>(row.recipient),
+    parcel: parseJsonColumn<GuideParcel>(row.parcel),
     status: row.status,
     cost: Number(row.cost),
     pdf: row.pdf ?? Buffer.alloc(0),

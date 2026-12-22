@@ -37,6 +37,16 @@ const COURIER_MAP: Record<string, string> = {
   "3": "Guatex",
 };
 
+/**
+ * Nombre con el que cada courier esta guardado en `integration_settings`
+ * (clave de la tabla) y que el backend valida contra COURIER_TYPES.
+ */
+const COURIER_KEY_MAP: Record<string, string> = {
+  "1": "cargo_expreso",
+  "2": "forza",
+  "3": "guatex",
+};
+
 export function GuideWizard() {
   const { message } = AntApp.useApp();
   const [activeStep, setActiveStep] = useState(0);
@@ -49,15 +59,22 @@ export function GuideWizard() {
     async function loadCouriers() {
       try {
         const settings = await fetchCourierSettings();
+        // Correccion (GuideWizard.tsx:48): la configuracion guarda el courier
+        // con la clave de `integration_settings` (`caex`, `forza`, `guatex`),
+        // no con el nombre para mostrar, por lo que la busqueda por nombre no
+        // encontraba coincidencia y el valor del selector caia a "unknown".
         const enabledCouriers = settings
           .filter((s) => s.isEnabled)
           .map((s) => {
-            const id = Object.keys(COURIER_MAP).find((k) => COURIER_MAP[k] === s.courier);
+            const id = Object.keys(COURIER_KEY_MAP).find(
+              (k) => COURIER_KEY_MAP[k] === s.courier || COURIER_MAP[k] === s.courier,
+            );
             return {
               value: id || "unknown",
               label: s.courier,
             };
-          });
+          })
+          .filter((c) => c.value !== "unknown");
         setCourierOptions(enabledCouriers);
       } catch (err) {
         message.error("No se pudieron cargar los couriers habilitados");
@@ -101,8 +118,18 @@ export function GuideWizard() {
         return;
       }
 
+      // Correccion (GuideWizard.tsx:104): se enviaba como `courier` el nombre
+      // de la configuracion (`caex`), que el backend no reconoce, y respondia
+      // 400 "El courier es requerido y debe ser valido". Se envia la clave que
+      // el backend valida (`cargo_expreso`) junto con el id del selector.
+      const courierKey = COURIER_KEY_MAP[courierOption.value];
+      if (!courierKey) {
+        message.error("Debe seleccionar un courier habilitado");
+        return;
+      }
+
       const guide = await createGuide({
-        courier: courierOption.label,
+        courier: courierKey,
         courierId: Number(courierOption.value),
         recipient,
         parcel,
@@ -114,7 +141,16 @@ export function GuideWizard() {
       message.success(`Guía ${guide.trackingNumber} creada con éxito`);
       handleNext();
     } catch (error) {
-      message.error("Por favor, complete todos los campos obligatorios");
+      // Correccion (GuideWizard.tsx:116): todo error de la API se mostraba como
+      // "complete todos los campos obligatorios", ocultando el 400 real del
+      // backend. `form.validateFields()` lanza su propio objeto de validacion;
+      // cualquier otro error se muestra con el mensaje que devolvio la API.
+      if (error && typeof error === "object" && "errorFields" in error) {
+        message.error("Por favor, complete todos los campos obligatorios");
+        return;
+      }
+      const apiMessage = error instanceof Error ? error.message : "";
+      message.error(apiMessage || "No se pudo crear la guía");
     } finally {
       setLoading(false);
     }
@@ -136,7 +172,7 @@ export function GuideWizard() {
               initialValue={courierOptions.length > 0 ? courierOptions[0].value : undefined}
               rules={[{ required: true, message: "Seleccione un courier" }]}
             >
-              <Select options={courierOptions} />
+              <Select options={courierOptions} data-testid="guide-courier-select" />
             </Form.Item>
             <Row gutter={16}>
               <Col xs={24} sm={12}>
@@ -145,7 +181,7 @@ export function GuideWizard() {
                   name="recipient"
                   rules={[{ required: true, message: "Ingrese el nombre" }]}
                 >
-                  <Input placeholder="Nombre completo" />
+                  <Input placeholder="Nombre completo" data-testid="guide-recipient-input" />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
@@ -154,7 +190,7 @@ export function GuideWizard() {
                   name="phone"
                   rules={[{ required: true, message: "Ingrese el teléfono" }]}
                 >
-                  <Input placeholder="+502 xxxx xxxx" />
+                  <Input placeholder="+502 xxxx xxxx" data-testid="guide-phone-input" />
                 </Form.Item>
               </Col>
             </Row>
@@ -163,7 +199,7 @@ export function GuideWizard() {
               name="address"
               rules={[{ required: true, message: "Ingrese la dirección" }]}
             >
-              <Input placeholder="Calle, Zona, Ciudad" />
+              <Input placeholder="Calle, Zona, Ciudad" data-testid="guide-address-input" />
             </Form.Item>
             <Row gutter={16}>
               <Col xs={24} sm={12}>
@@ -195,7 +231,7 @@ export function GuideWizard() {
               name="pkgContent"
               rules={[{ required: true, message: "Ingrese el contenido" }]}
             >
-              <Input placeholder="Ej: Ropa, Electrónicos" />
+              <Input placeholder="Ej: Ropa, Electrónicos" data-testid="guide-content-input" />
             </Form.Item>
             <Row gutter={16}>
               <Col xs={24} sm={12}>
@@ -204,7 +240,7 @@ export function GuideWizard() {
                   name="pkgWeight"
                   rules={[{ required: true, message: "Ingrese el peso" }]}
                 >
-                  <InputNumber style={{ width: '100%' }} min={0.1} step={0.1} />
+                  <InputNumber style={{ width: '100%' }} min={0.1} step={0.1} data-testid="guide-weight-input" />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
