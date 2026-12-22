@@ -42,14 +42,22 @@ export const settingsRepository = {
       "CALL sp_GetIntegrationSettings(?)",
       [courier],
     );
-    return rows[0] ? toSettings(rows[0]) : undefined;
+    // `CALL` devuelve un arreglo de resultsets (filas del SP, campos y OK
+    // packet), no las filas directamente: las filas estan en result[0] y la
+    // primera fila en result[0][0] (mismo patron que userRepository).
+    const result = rows as any;
+    return (result && result[0] && result[0][0]) ? toSettings(result[0][0]) : undefined;
   },
 
   async list(): Promise<IntegrationSettings[]> {
     const rows = await query<SettingsRow>(
       "CALL sp_ListIntegrationSettings()",
     );
-    return rows.map(toSettings);
+    // Mismo formato de resultset que `find`: result[0] son las filas del SP.
+    const result = rows as any;
+    return (result && Array.isArray(result[0]))
+      ? (result[0] as SettingsRow[]).map(toSettings)
+      : [];
   },
 };
 
