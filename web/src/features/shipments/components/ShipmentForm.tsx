@@ -147,11 +147,14 @@ export function ShipmentForm() {
     const reference = [values.reference1, values.reference2]
       .filter(Boolean)
       .join(" · ");
+    // Correccion (ShipmentForm.tsx:153): mismo defecto que GuideWizard.tsx:79;
+    // department y municipality se enviaban como "" y el backend los rechaza
+    // con 400. Se toman de los inputs del formulario.
     const recipient: GuideRecipient = {
       name: String(values.recipient ?? ""),
       phone: String(values.phone ?? ""),
-      department: "",
-      municipality: "",
+      department: String(values.department ?? "").trim(),
+      municipality: String(values.municipality ?? "").trim(),
       address: String(values.address ?? ""),
       reference: reference || undefined,
     };
@@ -298,6 +301,27 @@ export function ShipmentForm() {
           >
             <Input placeholder="Calle, Zona, Ciudad" />
           </Form.Item>
+
+          <Row gutter={16}>
+            <Col xs={24} sm={12}>
+              <Form.Item
+                label="Departamento"
+                name="department"
+                rules={[{ required: true, message: "Ingrese el departamento" }]}
+              >
+                <Input placeholder="Ej: Guatemala" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12}>
+              <Form.Item
+                label="Municipio"
+                name="municipality"
+                rules={[{ required: true, message: "Ingrese el municipio" }]}
+              >
+                <Input placeholder="Ej: Guatemala" />
+              </Form.Item>
+            </Col>
+          </Row>
 
           <Row gutter={16}>
             <Col xs={24} sm={12}>

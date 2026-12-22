@@ -112,11 +112,13 @@ async function main(): Promise<void> {
   await applyGuidesCourierIdMigration();
   const userId = await createUser();
 
-  // El courier existe en la misma tabla que llena el selector de la pantalla.
+  // La fila es la que escribe la pantalla de Configuracion (clave `caex`, ver
+  // COURIER_SETTING_KEYS en el backend); `courierExists` identifica el courier
+  // `cargo_expreso` por esa clave.
   await pool.query(
     "INSERT INTO integration_settings (courier, isEnabled, config) VALUES (?, ?, ?) " +
       "ON DUPLICATE KEY UPDATE isEnabled = VALUES(isEnabled)",
-    ["cargo_expreso", 1, JSON.stringify({ usuario: "caex_user" })],
+    ["caex", 1, JSON.stringify({ usuario: "caex_user" })],
   );
 
   // 1. Sin campo courier (el caso que reporto el usuario).
