@@ -73,11 +73,15 @@ export function GuideWizard() {
         .filter(Boolean)
         .join(" · ");
 
+      // Correccion (GuideWizard.tsx:79): department y municipality se enviaban
+      // hardcodeados como "" y el backend (guideController.ts:65-72) los exige
+      // como texto no vacio, respondiendo 400 "El departamento es requerido" /
+      // "El municipio es requerido", por lo que la guia nunca se creaba.
       const recipient: GuideRecipient = {
         name: String(values.recipient ?? ""),
         phone: String(values.phone ?? ""),
-        department: "",
-        municipality: "",
+        department: String(values.department ?? "").trim(),
+        municipality: String(values.municipality ?? "").trim(),
         address: String(values.address ?? ""),
         reference: reference || undefined,
       };
@@ -179,6 +183,26 @@ export function GuideWizard() {
             </Form.Item>
             <Row gutter={16}>
               <Col xs={24} sm={12}>
+                <Form.Item
+                  label="Departamento"
+                  name="department"
+                  rules={[{ required: true, message: "Ingrese el departamento" }]}
+                >
+                  <Input placeholder="Ej: Guatemala" data-testid="guide-department-input" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label="Municipio"
+                  name="municipality"
+                  rules={[{ required: true, message: "Ingrese el municipio" }]}
+                >
+                  <Input placeholder="Ej: Guatemala" data-testid="guide-municipality-input" />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={16}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Referencia 1" name="reference1">
                   <Input placeholder="Ejemplo: Casa color verde" />
                 </Form.Item>
@@ -244,6 +268,9 @@ export function GuideWizard() {
             </Form.Item>
             <Typography variant="body2" color="textSecondary" style={{ marginBottom: 16 }}>
               <strong>Dirección:</strong> {form.getFieldValue('address')}
+              </Typography>
+            <Typography variant="body2" color="textSecondary" style={{ marginBottom: 16 }}>
+              <strong>Departamento:</strong> {form.getFieldValue('department')} | <strong>Municipio:</strong> {form.getFieldValue('municipality')}
               </Typography>
             <Divider />
             <Typography variant="h6" gutterBottom>Detalle del Paquete</Typography>
