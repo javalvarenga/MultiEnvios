@@ -23,6 +23,7 @@ import {
 import { SendOutlined, DownloadOutlined, LeftOutlined } from '@ant-design/icons';
 import { createGuide } from '../../../shared/guidesStorage';
 import { fetchCourierSettings } from '../../../shared/api';
+import { toCourierOptions, toGuideCourierKey } from '../../../shared/couriers';
 import type { GuideRecipient, GuideParcel } from '../../../shared/api';
 
 const PACKAGE_TYPE_OPTIONS = [
@@ -30,22 +31,6 @@ const PACKAGE_TYPE_OPTIONS = [
   { value: "Sobre", label: "Sobre" },
   { value: "Otros", label: "Otros" },
 ];
-
-const COURIER_MAP: Record<string, string> = {
-  "1": "Cargo Expreso",
-  "2": "Forza",
-  "3": "Guatex",
-};
-
-/**
- * Nombre con el que cada courier esta guardado en `integration_settings`
- * (clave de la tabla) y que el backend valida contra COURIER_TYPES.
- */
-const COURIER_KEY_MAP: Record<string, string> = {
-  "1": "cargo_expreso",
-  "2": "forza",
-  "3": "guatex",
-};
 
 export function GuideWizard() {
   const { message } = AntApp.useApp();
@@ -59,29 +44,22 @@ export function GuideWizard() {
     async function loadCouriers() {
       try {
         const settings = await fetchCourierSettings();
-        // Correccion (GuideWizard.tsx:48): la configuracion guarda el courier
-        // con la clave de `integration_settings` (`caex`, `forza`, `guatex`),
-        // no con el nombre para mostrar, por lo que la busqueda por nombre no
-        // encontraba coincidencia y el valor del selector caia a "unknown".
-        const enabledCouriers = settings
-          .filter((s) => s.isEnabled)
-          .map((s) => {
-            const id = Object.keys(COURIER_KEY_MAP).find(
-              (k) => COURIER_KEY_MAP[k] === s.courier || COURIER_MAP[k] === s.courier,
-            );
-            return {
-              value: id || "unknown",
-              label: s.courier,
-            };
-          })
-          .filter((c) => c.value !== "unknown");
+        // La Configuracion guarda CAEX con la clave `caex` (ConfigScreen.tsx) y
+        // el mapeo anterior solo reconocia `cargo_expreso`/el nombre visible,
+        // por lo que descartaba la fila y el selector quedaba vacio.
+        const enabledCouriers = toCourierOptions(settings);
         setCourierOptions(enabledCouriers);
+        if (enabledCouriers.length > 0) {
+          // initialValue solo se evalua al montar, con la lista aun vacia: se
+          // preselecciona la primera opcion cuando la carga termina.
+          form.setFieldsValue({ courier: enabledCouriers[0].value });
+        }
       } catch (err) {
         message.error("No se pudieron cargar los couriers habilitados");
       }
     }
     loadCouriers();
-  }, [message]);
+  }, [message, form]);
 
   const handleNext = () => setActiveStep((prev) => prev + 1);
   const handleBack = () => setActiveStep((prev) => prev - 1);
@@ -118,11 +96,9 @@ export function GuideWizard() {
         return;
       }
 
-      // Correccion (GuideWizard.tsx:104): se enviaba como `courier` el nombre
-      // de la configuracion (`caex`), que el backend no reconoce, y respondia
-      // 400 "El courier es requerido y debe ser valido". Se envia la clave que
-      // el backend valida (`cargo_expreso`) junto con el id del selector.
-      const courierKey = COURIER_KEY_MAP[courierOption.value];
+      // Se envia la clave que el backend valida (`cargo_expreso` para la fila
+      // `caex`), no el nombre con que la guardo la Configuracion.
+      const courierKey = toGuideCourierKey(courierOption.value);
       if (!courierKey) {
         message.error("Debe seleccionar un courier habilitado");
         return;
