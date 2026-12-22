@@ -16,14 +16,31 @@ export interface IntegrationSettings {
 interface SettingsRow {
   courier: string;
   isEnabled: number;
-  config: string | null;
+  /**
+   * mysql2 entrega la columna JSON ya parseada (objeto) con `pool.query`;
+   * llega como string solo si el pool se configura con `jsonStrings`.
+   */
+  config: Record<string, string> | string | null;
+}
+
+/**
+ * Normaliza la columna `config` al objeto que consume la API. mysql2 entrega
+ * las columnas JSON ya parseadas (objeto) con `pool.query`; solo llegan como
+ * cadena si el pool se configura con `jsonStrings`. Acepta ambas formas.
+ */
+function parseJsonColumn(
+  value: Record<string, string> | string | null | undefined,
+): Record<string, string> {
+  if (!value) return {};
+  if (typeof value === "string") return JSON.parse(value) as Record<string, string>;
+  return value;
 }
 
 function toSettings(row: SettingsRow): IntegrationSettings {
   return {
     courier: row.courier,
     isEnabled: Boolean(row.isEnabled),
-    config: row.config ? (JSON.parse(row.config) as Record<string, string>) : {},
+    config: parseJsonColumn(row.config),
   };
 }
 
