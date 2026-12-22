@@ -1,4 +1,4 @@
-import { query, callProcedure } from "../db/client.js";
+import { callRows, callProcedure } from "../db/client.js";
 import type { Guide, GuideRecipient, GuideParcel, CourierType } from "../models/types.js";
 
 interface GuideRow {
@@ -54,7 +54,10 @@ export const guideRepository = {
   },
 
   async findById(id: string): Promise<Guide | undefined> {
-    const rows = await query<GuideRow>(
+    // Correccion (guideRepository.ts:56): `query` devolvía el arreglo de
+    // resultsets del CALL y `rows[0]` era la lista de filas, no una fila (misma
+    // causa que SettingsRepository.find). `callRows` toma el primer resultset.
+    const rows = await callRows<GuideRow>(
       "CALL sp_GetGuideById(?)",
       [id],
     );
@@ -62,7 +65,8 @@ export const guideRepository = {
   },
 
   async findByUser(userId: string): Promise<Guide[]> {
-    const rows = await query<GuideRow>(
+    // Correccion (guideRepository.ts:64): misma causa que `findById`.
+    const rows = await callRows<GuideRow>(
       "CALL sp_GetGuidesByUser(?)",
       [userId],
     );

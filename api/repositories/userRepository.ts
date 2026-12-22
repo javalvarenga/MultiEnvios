@@ -1,4 +1,4 @@
-import { query, callProcedure } from "../db/client.js";
+import { callRows, callProcedure } from "../db/client.js";
 import type { User } from "../models/types.js";
 
 interface UserRow {
@@ -21,21 +21,23 @@ function toUser(row: UserRow): User {
 
 export const userRepository = {
   async findByEmail(email: string): Promise<User | undefined> {
-    const rows = await query<UserRow>(
+    // Correccion (userRepository.ts:24): desenredaba a mano el resultset del
+    // CALL (`result[0][0]`); `callRows` es el helper comun del pool para el
+    // primer resultset de un stored procedure.
+    const rows = await callRows<UserRow>(
       "CALL sp_GetUserByEmail(?)",
       [email],
     );
-    const result = rows as any;
-    return (result && result[0] && result[0][0]) ? toUser(result[0][0]) : undefined;
+    return rows[0] ? toUser(rows[0]) : undefined;
   },
 
   async findById(id: string): Promise<User | undefined> {
-    const rows = await query<UserRow>(
+    // Correccion (userRepository.ts:32): misma causa que `findByEmail`.
+    const rows = await callRows<UserRow>(
       "CALL sp_GetUserById(?)",
       [id],
     );
-    const result = rows as any;
-    return (result && result[0] && result[0][0]) ? toUser(result[0][0]) : undefined;
+    return rows[0] ? toUser(rows[0]) : undefined;
   },
 
   async create(email: string, password: string, name: string): Promise<User | undefined> {

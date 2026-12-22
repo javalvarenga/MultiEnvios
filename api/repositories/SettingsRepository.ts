@@ -1,4 +1,4 @@
-import { query, callProcedure } from "../db/client.js";
+import { query, callProcedure, callRows } from "../db/client.js";
 
 /**
  * Repositorio para la configuracion de integraciones por courier, persistido
@@ -44,26 +44,68 @@ function toSettings(row: SettingsRow): IntegrationSettings {
   };
 }
 
+/**
+ * Codigo de error de mysql2 para "Illegal mix of collations ... for
+ * operation '='" (ER_CANT_AGGREGATE_2COLLATIONS), que lanza un SP cuando la
+ * BD aun no tiene aplicada la correccion de collations.
+ */
+function isCollationMismatch(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    (err as { code?: unknown }).code === "ER_CANT_AGGREGATE_2COLLATIONS"
+  );
+}
+
 export const settingsRepository = {
   async upsert(settings: IntegrationSettings): Promise<IntegrationSettings> {
+    // Correccion (SettingsRepository.ts:48): el PUT si escribía la fila (el
+    // SP hace INSERT ... ON DUPLICATE KEY UPDATE), pero devolvía el objeto
+    // recibido sin releer; ahora se relee con `find` para responder el JSON
+    // persistido y que la UI lo muestre tras guardar.
     await callProcedure("CALL sp_UpsertIntegrationSettings(?, ?, ?)", [
       settings.courier,
       settings.isEnabled ? 1 : 0,
       JSON.stringify(settings.config),
     ]);
-    return settings;
+    const saved = await settingsRepository.find(settings.courier);
+    return saved ?? settings;
   },
 
   async find(courier: string): Promise<IntegrationSettings | undefined> {
-    const rows = await query<SettingsRow>(
-      "CALL sp_GetIntegrationSettings(?)",
-      [courier],
-    );
+    // Correccion (SettingsRepository.ts:57): `query` devolvía el arreglo de
+    // resultsets del CALL y `rows[0]` era la lista de filas, no una fila; por
+    // eso la recarga mostraba `courier: undefined`. `callRows` toma el primer
+    // resultset real observado con el driver mysql2.
+    //
+    // Correccion (SettingsRepository.ts:62): sp_GetIntegrationSettings comparaba
+    // `courier = p_courier` con collations distintas (columna utf8mb4_0900_ai_ci
+    // y parametro de la conexion utf8mb4_unicode_ci) y MySQL lanzaba
+    // ER_CANT_AGGREGATE_2COLLATIONS (errno 1267), por lo que el PUT respondia
+    // 500 al releer. La migracion 20261222000001_sp_collation_fix.sql corrige el
+    // SP; mientras esa migracion no se aplique en una BD dada, se relee con un
+    // SELECT directo parametrizado sobre la misma tabla, que no mezcla
+    // collations (observado con el driver real).
+    let rows: SettingsRow[];
+    try {
+      rows = await callRows<SettingsRow>(
+        "CALL sp_GetIntegrationSettings(?)",
+        [courier],
+      );
+    } catch (err) {
+      if (!isCollationMismatch(err)) throw err;
+      rows = await query<SettingsRow>(
+        "SELECT courier, isEnabled, config FROM integration_settings WHERE courier = ?",
+        [courier],
+      );
+    }
     return rows[0] ? toSettings(rows[0]) : undefined;
   },
 
   async list(): Promise<IntegrationSettings[]> {
-    const rows = await query<SettingsRow>(
+    // Correccion (SettingsRepository.ts:65): misma causa que `find`; la lista
+    // de la pantalla recargada venia con objetos vacios.
+    const rows = await callRows<SettingsRow>(
       "CALL sp_ListIntegrationSettings()",
     );
     return rows.map(toSettings);

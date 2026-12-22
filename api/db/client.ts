@@ -43,6 +43,24 @@ export async function execute(
 }
 
 /**
+ * Ejecuta un stored procedure con `CALL` y devuelve las filas de su primer
+ * resultset.
+ *
+ * mysql2 (pool.query) entrega un CALL como `[resultsets, fieldPackets]`, donde
+ * `resultsets` es `[filas..., okPacketFinal]`; el helper `query` devuelve ese
+ * arreglo tal cual, por lo que `rows[0]` era el arreglo de filas y no una fila
+ * (SettingsRepository.list/find devolvian `courier: undefined`).
+ */
+export async function callRows<T = Record<string, unknown>>(
+  sql: string,
+  values: unknown[] = [],
+): Promise<T[]> {
+  const [resultsets] = await pool.query(sql, values as any[]);
+  const first = (resultsets as unknown[])[0];
+  return Array.isArray(first) ? (first as T[]) : [];
+}
+
+/**
  * Ejecuta un stored procedure con `CALL` y devuelve metadatos.
  *
  * Se usa `pool.query` en lugar de `pool.execute` porque los prepared
