@@ -10,8 +10,12 @@ type StoredRow = { courier: string; isEnabled: number; config: unknown };
  * (PUT /api/settings/:courier -> sp_UpsertIntegrationSettings) y volver a
  * leerla (GET /api/settings -> sp_ListIntegrationSettings / sp_GetIntegrationSettings).
  *
- * Solo se sustituye `pool.query`. MySQL guarda `config` como JSON y mysql2
- * (pool.query, protocolo texto) entrega esa columna ya parseada como objeto.
+ * Solo se sustituye `pool.query`, replicando la forma REAL observada de
+ * mysql2 (pool.query, protocolo texto) para un CALL:
+ *   - SP con SELECT: [ [filas..., okPacketFinal], [definicionesDeColumnas, null] ]
+ *   - SP sin SELECT (INSERT/UPDATE): [ okPacket, null ]
+ * MySQL guarda `config` como JSON y mysql2 entrega esa columna ya parseada
+ * como objeto.
  */
 function installMysqlStandIn(rows: StoredRow[]) {
   return vi.spyOn(pool, "query").mockImplementation(async (options: QueryOptions, values: QueryValues = []) => {
@@ -23,17 +27,22 @@ function installMysqlStandIn(rows: StoredRow[]) {
       const index = rows.findIndex((r) => r.courier === courier);
       if (index === -1) rows.push(row);
       else rows[index] = row;
-      return [{ affectedRows: 1, insertId: 0 }, []] as [QueryResult, FieldPacket[]];
+      return [{ fieldCount: 0, affectedRows: 1, insertId: 0, info: "", serverStatus: 2, warningStatus: 0, changedRows: 0 }, null] as unknown as [QueryResult, FieldPacket[]];
     }
     if (sql.startsWith("CALL sp_GetIntegrationSettings")) {
       const [courier] = callValues as [string];
-      return [rows.filter((r) => r.courier === courier), []] as unknown as [QueryResult, FieldPacket[]];
+      return [[rows.filter((r) => r.courier === courier), callOkPacket()], [[], null]] as unknown as [QueryResult, FieldPacket[]];
     }
     if (sql.startsWith("CALL sp_ListIntegrationSettings")) {
-      return [[...rows], []] as unknown as [QueryResult, FieldPacket[]];
+      return [[[...rows], callOkPacket()], [[], null]] as unknown as [QueryResult, FieldPacket[]];
     }
     throw new Error(`SQL no esperado en el test: ${sql}`);
   });
+}
+
+/** OK packet final que mysql2 anade tras el resultset de un CALL. */
+function callOkPacket() {
+  return { fieldCount: 0, affectedRows: 0, insertId: 0, info: "", serverStatus: 34, warningStatus: 0, changedRows: 0 };
 }
 
 describe("settingsRepository - guardar y releer la configuracion de un courier", () => {
@@ -68,6 +77,15 @@ describe("settingsRepository - guardar y releer la configuracion de un courier",
 
     const found = await settingsRepository.find("forza");
     expect(found).toEqual({ courier: "forza", isEnabled: false, config: { remitente: "CATTLEYA" } });
+  });
+
+  it("should update an existing row when the config is saved again (edit flow)", async () => {
+    await settingsRepository.upsert({ courier: "caex", isEnabled: true, config: { usuario: "original" } });
+    await settingsRepository.upsert({ courier: "caex", isEnabled: false, config: { usuario: "editado", password: "nueva" } });
+
+    const found = await settingsRepository.find("caex");
+    expect(found).toEqual({ courier: "caex", isEnabled: false, config: { usuario: "editado", password: "nueva" } });
+    expect(await settingsRepository.list()).toHaveLength(1);
   });
 
   it("should keep supporting JSON columns delivered as string (jsonStrings)", async () => {

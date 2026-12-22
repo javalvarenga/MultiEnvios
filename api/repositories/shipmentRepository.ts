@@ -1,4 +1,4 @@
-import { query, callProcedure } from "../db/client.js";
+import { callRows, callProcedure } from "../db/client.js";
 import type { Shipment, Package } from "../models/types.js";
 
 interface ShipmentRow {
@@ -54,14 +54,18 @@ export const shipmentRepository = {
   },
 
   async findByUser(userId: string): Promise<Shipment[]> {
-    const rows = await query<ShipmentRow>(
+    // Correccion (shipmentRepository.ts:56): `query` devolvía el arreglo de
+    // resultsets del CALL y la lista venía como resultsets anidados, no como
+    // filas (misma causa que SettingsRepository.list). `callRows` toma el
+    // primer resultset real observado con el driver mysql2.
+    const rows = await callRows<ShipmentRow>(
       "CALL sp_GetShipmentsByUser(?)",
       [userId],
     );
 
     if (rows.length === 0) return [];
 
-    const pkgRows = await query<PackageRow>(
+    const pkgRows = await callRows<PackageRow>(
       "CALL sp_GetPackagesByUser(?)",
       [userId],
     );
