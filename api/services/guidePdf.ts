@@ -26,6 +26,7 @@ export function generateGuidePdf(guide: Guide): Buffer {
     `  Telefono: ${guide.recipient.phone}`,
     `  Departamento: ${guide.recipient.department}`,
     `  Municipio: ${guide.recipient.municipality}`,
+    `  Poblado: ${guide.recipient.town}`,
     `  Direccion: ${guide.recipient.address}`,
     `  Referencia: ${guide.recipient.reference ?? "-"}`,
     ``,

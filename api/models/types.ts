@@ -20,6 +20,9 @@ export interface Shipment {
   id: string;
   userId: string;
   recipientName: string;
+  department: string;
+  municipality: string;
+  town: string;
   address: string;
   packages: Package[];
   status: string;
@@ -41,6 +44,7 @@ export interface GuideRecipient {
   phone: string;
   department: string;
   municipality: string;
+  town: string;
   address: string;
   reference?: string;
 }

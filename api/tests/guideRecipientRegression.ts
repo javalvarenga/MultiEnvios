@@ -77,7 +77,8 @@ const recipient: GuideRecipient = {
   name: "Destinatario Prueba",
   phone: "55551234",
   department: "Guatemala",
-  municipality: "Guatemala",
+  municipality: "Mixco",
+  town: "San José Pinula",
   address: "Calle 1 Zona 1",
   reference: "Casa color verde · Cerca de tienda X",
 };
@@ -170,12 +171,31 @@ async function main(): Promise<void> {
     "el mensaje debe indicar que el municipio es requerido",
   );
 
+  // 3b. Solo town (poblado) vacio: el selector de poblado es obligatorio.
+  const emptyTown = await createGuide(userId, {
+    ...courier,
+    recipient: { ...recipient, town: "" },
+    parcel,
+  });
+  console.log("EMPTY_TOWN_STATUS=" + emptyTown.statusCode);
+  console.log("EMPTY_TOWN_BODY=" + JSON.stringify(emptyTown.body));
+  assert.equal(emptyTown.statusCode, 400, "con town vacio debe responder 400");
+  assert.equal(
+    (emptyTown.body as { error?: string }).error,
+    "El poblado es requerido",
+    "el mensaje debe indicar que el poblado es requerido",
+  );
+
   // 4. Campos completos: la guia se crea (201 + PDF) y el recipient queda
   // persistido completo en la columna JSON `recipient`.
   const okRes = await createGuide(userId, { ...courier, recipient, parcel });
   console.log("OK_STATUS=" + okRes.statusCode);
   assert.equal(okRes.statusCode, 201, "con los campos completos debe responder 201");
   assert.ok(Buffer.isBuffer(okRes.body) && okRes.body.length > 0, "debe devolver el PDF");
+  assert.ok(
+    (okRes.body as Buffer).includes(Buffer.from("Poblado: " + recipient.town, "latin1")),
+    "el PDF debe imprimir el poblado del destinatario",
+  );
 
   // Relectura: lo que hace la pantalla tras crear (createGuideApi -> fetchGuide).
   const [guideRows] = (await pool.query(
@@ -200,7 +220,33 @@ async function main(): Promise<void> {
     "la relectura debe devolver el recipient completo tal como se envio",
   );
 
-  console.log("REGRESSION_OK: la guia se crea con departamento y municipio y la relectura los devuelve");
+  // Descarga del PDF: lo que hace el ultimo paso del asistente al pulsar
+  // "Descargar Guia PDF" (GET /api/guides/:id pidiendo application/pdf, con el
+  // token). Antes se abria /api/guides/pdf/<numero>, ruta inexistente.
+  const pdfRes = mockRes();
+  const pdfHeaders: Record<string, string> = {};
+  pdfRes.setHeader = (name: string, value: string) => {
+    pdfHeaders[name.toLowerCase()] = value;
+    return pdfRes;
+  };
+  await getGuideHandler(
+    { params: { id: guideRows[0].id }, userId, headers: { accept: "application/pdf" } } as unknown as AuthedRequest,
+    pdfRes,
+  );
+  console.log("PDF_STATUS=" + pdfRes.statusCode);
+  console.log("PDF_TYPE=" + pdfHeaders["content-type"]);
+  assert.equal(pdfRes.statusCode, 200, "la descarga del PDF debe responder 200");
+  assert.equal(pdfHeaders["content-type"], "application/pdf");
+  assert.ok(
+    Buffer.isBuffer(pdfRes.body) && pdfRes.body.length > 0,
+    "la descarga debe devolver el PDF de la guia",
+  );
+  assert.ok(
+    (pdfRes.body as Buffer).includes(Buffer.from("Poblado: " + recipient.town, "latin1")),
+    "el PDF descargado debe imprimir el poblado del destinatario",
+  );
+
+  console.log("REGRESSION_OK: la guia se crea con departamento, municipio y poblado y la relectura los devuelve");
   await pool.end();
 }
 

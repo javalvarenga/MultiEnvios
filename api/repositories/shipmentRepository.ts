@@ -5,6 +5,9 @@ interface ShipmentRow {
   id: string;
   userId: string;
   recipientName: string;
+  department: string;
+  municipality: string;
+  town: string;
   address: string;
   status: string;
   cost: number;
@@ -33,11 +36,14 @@ function toPackage(row: PackageRow): Package {
 export const shipmentRepository = {
   async create(shipment: Shipment): Promise<Shipment> {
     await callProcedure(
-      "CALL sp_CreateShipment(?, ?, ?, ?, ?, ?)",
+      "CALL sp_CreateShipment(?, ?, ?, ?, ?, ?, ?, ?, ?)",
       [
         shipment.id,
         shipment.userId,
         shipment.recipientName,
+        shipment.department,
+        shipment.municipality,
+        shipment.town,
         shipment.address,
         shipment.status,
         shipment.cost,
@@ -81,6 +87,9 @@ export const shipmentRepository = {
       id: row.id,
       userId: row.userId,
       recipientName: row.recipientName,
+      department: row.department,
+      municipality: row.municipality,
+      town: row.town,
       address: row.address,
       packages: packagesByShipment.get(row.id) ?? [],
       status: row.status,

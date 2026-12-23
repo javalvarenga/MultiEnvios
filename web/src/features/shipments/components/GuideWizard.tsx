@@ -22,7 +22,7 @@ import {
 } from 'antd';
 import { SendOutlined, DownloadOutlined, LeftOutlined } from '@ant-design/icons';
 import { createGuide } from '../../../shared/guidesStorage';
-import { fetchCourierSettings } from '../../../shared/api';
+import { fetchCourierSettings, fetchGuidePdf, fetchLocations, type LocationDepartment } from '../../../shared/api';
 import { toCourierOptions, toGuideCourierKey } from '../../../shared/couriers';
 import type { GuideRecipient, GuideParcel } from '../../../shared/api';
 
@@ -37,8 +37,31 @@ export function GuideWizard() {
   const [activeStep, setActiveStep] = useState(0);
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  // `id` (identificador en la API, sirve para descargar el PDF) y numero de
+  // guia (el seguimiento que ve el usuario) son valores distintos.
   const [createdGuideId, setCreatedGuideId] = useState<string | null>(null);
+  const [createdTrackingNumber, setCreatedTrackingNumber] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [courierOptions, setCourierOptions] = useState<{ value: string; label: string }[]>([]);
+  // Catalogo departamento -> municipios que alimenta los selects en cascada.
+  const [locations, setLocations] = useState<LocationDepartment[]>([]);
+  // Correccion (GuideWizard.tsx:57): el departamento se leia con
+  // `form.getFieldValue` al renderizar, pero elegir una opcion no vuelve a
+  // renderizar el componente, asi que los municipios nunca se actualizaban y
+  // el selector de municipio quedaba deshabilitado. Se guarda en estado.
+  const [selectedDepartment, setSelectedDepartment] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    fetchLocations()
+      .then(setLocations)
+      .catch(() => message.error("No se pudieron cargar los departamentos y municipios"));
+  }, [message]);
+
+  /** Municipios del departamento elegido (vacios si no hay seleccion). */
+  const municipalityOptions = (() => {
+    const found = locations.find((d) => d.name === selectedDepartment);
+    return (found?.municipalities ?? []).map((name) => ({ value: name, label: name }));
+  })();
 
   useEffect(() => {
     async function loadCouriers() {
@@ -82,6 +105,7 @@ export function GuideWizard() {
         phone: String(values.phone ?? ""),
         department: String(values.department ?? "").trim(),
         municipality: String(values.municipality ?? "").trim(),
+        town: String(values.town ?? "").trim(),
         address: String(values.address ?? ""),
         reference: reference || undefined,
       };
@@ -117,7 +141,10 @@ export function GuideWizard() {
         cost: 0,
       });
 
-      setCreatedGuideId(guide.trackingNumber);
+      // La API identifica la guia por `id` (GET /api/guides/:id), no por el
+      // numero de guia, asi que se guarda el id para poder descargar su PDF.
+      setCreatedGuideId(guide.id);
+      setCreatedTrackingNumber(guide.trackingNumber);
       message.success(`Guía ${guide.trackingNumber} creada con éxito`);
       handleNext();
     } catch (error) {
@@ -136,9 +163,30 @@ export function GuideWizard() {
     }
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (!createdGuideId) return;
-    window.open(`/api/guides/pdf/${createdGuideId}`, '_blank');
+    try {
+      setDownloadingPdf(true);
+      // Correccion (GuideWizard.tsx:157): se abria `/api/guides/pdf/<numero>`,
+      // ruta que no existe y que ademas no llevaba el token que exige el
+      // backend, por lo que la descarga fallaba siempre. Se pide el PDF con el
+      // token y se descarga el archivo recibido.
+      const blob = await fetchGuidePdf(createdGuideId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = createdTrackingNumber
+        ? `guia-${createdTrackingNumber}.pdf`
+        : "guia.pdf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      message.error("No se pudo descargar la guía");
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   const renderStepContent = (step: number) => {
@@ -186,18 +234,50 @@ export function GuideWizard() {
                 <Form.Item
                   label="Departamento"
                   name="department"
-                  rules={[{ required: true, message: "Ingrese el departamento" }]}
+                  rules={[{ required: true, message: "Seleccione el departamento" }]}
                 >
-                  <Input placeholder="Ej: Guatemala" data-testid="guide-department-input" />
+                  <Select
+                    placeholder="Seleccione un departamento"
+                    options={locations.map((d) => ({ value: d.name, label: d.name }))}
+                    onChange={(value: string) => {
+                      setSelectedDepartment(value);
+                      form.setFieldsValue({ municipality: undefined, town: undefined });
+                    }}
+                    data-testid="guide-department-select"
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
                 <Form.Item
                   label="Municipio"
                   name="municipality"
-                  rules={[{ required: true, message: "Ingrese el municipio" }]}
+                  dependencies={['department']}
+                  rules={[{ required: true, message: "Seleccione el municipio" }]}
                 >
-                  <Input placeholder="Ej: Guatemala" data-testid="guide-municipality-input" />
+                  <Select
+                    placeholder="Seleccione un municipio"
+                    options={municipalityOptions}
+                    disabled={municipalityOptions.length === 0}
+                    onChange={() => form.setFieldsValue({ town: undefined })}
+                    data-testid="guide-municipality-select"
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={16}>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label="Poblado"
+                  name="town"
+                  dependencies={['municipality']}
+                  rules={[{ required: true, whitespace: true, message: "Ingrese el poblado" }]}
+                >
+                  <Input placeholder="Ej: Zona 10" data-testid="guide-town-input" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item label="Teléfono adicional" name="phone2">
+                  <Input placeholder="Opcional" />
                 </Form.Item>
               </Col>
             </Row>
@@ -270,7 +350,7 @@ export function GuideWizard() {
               <strong>Dirección:</strong> {form.getFieldValue('address')}
               </Typography>
             <Typography variant="body2" color="textSecondary" style={{ marginBottom: 16 }}>
-              <strong>Departamento:</strong> {form.getFieldValue('department')} | <strong>Municipio:</strong> {form.getFieldValue('municipality')}
+              <strong>Departamento:</strong> {form.getFieldValue('department')} | <strong>Municipio:</strong> {form.getFieldValue('municipality')} | <strong>Poblado:</strong> {form.getFieldValue('town')}
               </Typography>
             <Divider />
             <Typography variant="h6" gutterBottom>Detalle del Paquete</Typography>
@@ -287,13 +367,14 @@ export function GuideWizard() {
           <Box textAlign="center" py={4}>
             <Typography variant="h5" gutterBottom>¡Guía Generada!</Typography>
             <Typography variant="body1" mb={3}>
-              El número de seguimiento es: <strong>{createdGuideId}</strong>
+              El número de seguimiento es: <strong>{createdTrackingNumber}</strong>
             </Typography>
             <Button
               variant="contained"
               color="primary"
               size="large"
-              startIcon={<DownloadOutlined />}
+              disabled={downloadingPdf}
+              startIcon={downloadingPdf ? <CircularProgress size={24} /> : <DownloadOutlined />}
               onClick={handleDownloadPdf}
             >
               Descargar Guía PDF

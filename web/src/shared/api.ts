@@ -44,8 +44,22 @@ export interface GuideRecipient {
   phone: string;
   department: string;
   municipality: string;
+  town: string;
   address: string;
   reference?: string;
+}
+
+/** Departamento con sus municipios, tal como lo devuelve GET /api/locations. */
+export interface LocationDepartment {
+  name: string;
+  municipalities: string[];
+}
+
+/** Obtiene el catalogo de departamentos y municipios para los selects de Nuevo Envio. */
+export async function fetchLocations(): Promise<LocationDepartment[]> {
+  const res = await fetch(`${API_URL}/api/locations`, { headers: authHeaders() });
+  if (!res.ok) throw new Error("No se pudieron cargar los departamentos y municipios");
+  return res.json();
 }
 
 export interface GuideParcel {
@@ -98,6 +112,19 @@ export async function fetchGuide(id: string): Promise<GuideRecord> {
   });
   if (!res.ok) throw new Error("No se pudo obtener la guía");
   return res.json();
+}
+
+/**
+ * Descarga el PDF de una guía. El backend lo devuelve cuando la petición
+ * pide `Accept: application/pdf` (getGuideHandler) y exige el token, por lo
+ * que no sirve un enlace directo en el navegador.
+ */
+export async function fetchGuidePdf(id: string): Promise<Blob> {
+  const res = await fetch(`${API_URL}/api/guides/${encodeURIComponent(id)}`, {
+    headers: { Accept: "application/pdf", ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("No se pudo descargar la guía");
+  return res.blob();
 }
 
 /**

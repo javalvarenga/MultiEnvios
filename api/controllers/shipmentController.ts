@@ -6,10 +6,25 @@ import type { PackageType } from "../models/types.js";
 const VALID_PACKAGE_TYPES: PackageType[] = ["package", "envelope", "other"];
 
 export async function createShipmentHandler(req: AuthedRequest, res: Response): Promise<void> {
-  const { recipientName, address, packages } = req.body ?? {};
+  const { recipientName, department, municipality, town, address, packages } = req.body ?? {};
 
   if (!recipientName || typeof recipientName !== "string") {
     res.status(400).json({ error: "El nombre del destinatario es requerido" });
+    return;
+  }
+
+  if (!department || typeof department !== "string") {
+    res.status(400).json({ error: "El departamento es requerido" });
+    return;
+  }
+
+  if (!municipality || typeof municipality !== "string") {
+    res.status(400).json({ error: "El municipio es requerido" });
+    return;
+  }
+
+  if (!town || typeof town !== "string") {
+    res.status(400).json({ error: "El poblado es requerido" });
     return;
   }
 
@@ -49,7 +64,14 @@ export async function createShipmentHandler(req: AuthedRequest, res: Response): 
   }
 
   try {
-    const shipment = await createShipment(req.userId!, recipientName, address, packages);
+    const shipment = await createShipment(req.userId!, {
+      recipientName,
+      department,
+      municipality,
+      town,
+      address,
+      packages,
+    });
     res.status(201).json(shipment);
   } catch (err) {
     console.error("createShipment error:", err);

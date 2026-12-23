@@ -17,6 +17,9 @@ export interface Shipment {
   id: string;
   userId: string;
   recipientName: string;
+  department: string;
+  municipality: string;
+  town: string;
   address: string;
   packages: Package[];
   status: string;
@@ -26,8 +29,23 @@ export interface Shipment {
 
 export interface CreateShipmentRequest {
   recipientName: string;
+  department: string;
+  municipality: string;
+  town: string;
   address: string;
   packages: PackageInput[];
+}
+
+/** Departamento con sus municipios, tal como lo devuelve GET /locations. */
+export interface LocationDepartment {
+  name: string;
+  municipalities: string[];
+}
+
+/** Catalogo de departamentos y municipios para los selects de Nuevo Envio. */
+export async function fetchLocations(): Promise<LocationDepartment[]> {
+  const { data } = await api.get<LocationDepartment[]>("/locations");
+  return data;
 }
 
 /**
