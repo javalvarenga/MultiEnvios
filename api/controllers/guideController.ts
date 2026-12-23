@@ -52,7 +52,7 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
     return;
   }
 
-  const { name, phone, department, municipality, address, reference } = recipient;
+  const { name, phone, department, municipality, town, address, reference } = recipient;
 
   if (!name || typeof name !== "string") {
     res.status(400).json({ error: "El nombre del destinatario es requerido" });
@@ -68,6 +68,10 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
   }
   if (!municipality || typeof municipality !== "string") {
     res.status(400).json({ error: "El municipio es requerido" });
+    return;
+  }
+  if (!town || typeof town !== "string") {
+    res.status(400).json({ error: "El poblado es requerido" });
     return;
   }
   if (!address || typeof address !== "string") {
@@ -117,7 +121,7 @@ export async function createGuideHandler(req: AuthedRequest, res: Response): Pro
     const guide = await createGuide(req.userId!, {
       courier: normalizedCourier as CourierType,
       courierId,
-      recipient: { name, phone, department, municipality, address, reference },
+      recipient: { name, phone, department, municipality, town, address, reference },
       parcel: { description, quantity, codAmount, weight, type },
     });
 

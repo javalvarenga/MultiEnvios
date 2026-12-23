@@ -12,7 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { createShipment, type PackageInput, type PackageType } from "../api/shipments";
+import { createShipment, fetchLocations, type LocationDepartment, type PackageInput, type PackageType } from "../api/shipments";
 import { fetchCourierSettings, type CourierSettings } from "../api/settings";
 
 const PACKAGE_TYPES: { value: PackageType; label: string }[] = [
@@ -23,6 +23,9 @@ const PACKAGE_TYPES: { value: PackageType; label: string }[] = [
 
 interface WizardState {
   recipientName: string;
+  department: string;
+  municipality: string;
+  town: string;
   address: string;
   phone: string;
   reference1: string;
@@ -35,6 +38,9 @@ interface WizardState {
 
 const initialState: WizardState = {
   recipientName: "",
+  department: "",
+  municipality: "",
+  town: "",
   address: "",
   phone: "",
   reference1: "",
@@ -51,6 +57,20 @@ export default function ShipmentWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [guideId, setGuideId] = useState<string | null>(null);
   const [courierOptions, setCourierOptions] = useState<{ value: string; label: string }[]>([]);
+  // Catalogo departamento -> municipios que alimenta los selects en cascada.
+  const [locations, setLocations] = useState<LocationDepartment[]>([]);
+
+  useEffect(() => {
+    fetchLocations()
+      .then(setLocations)
+      .catch(() => Alert.alert("Error", "No se pudieron cargar los departamentos y municipios"));
+  }, []);
+
+  /** Municipios del departamento elegido (vacios si no hay seleccion). */
+  const municipalityOptions = (() => {
+    const found = locations.find((d) => d.name === formData.department);
+    return found?.municipalities ?? [];
+  })();
 
   useEffect(() => {
     async function loadCouriers() {
@@ -77,12 +97,27 @@ export default function ShipmentWizard() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  /** Al cambiar departamento se limpian municipio y poblado (dependen de el). */
+  const selectDepartment = (department: string) => {
+    setFormData((prev) => ({ ...prev, department, municipality: "", town: "" }));
+  };
+
+  /** Al cambiar municipio se limpia el poblado. */
+  const selectMunicipality = (municipality: string) => {
+    setFormData((prev) => ({ ...prev, municipality, town: "" }));
+  };
+
   const nextStep = () => setStep((s) => s + 1);
   const prevStep = () => setStep((s) => s - 1);
 
   const validateStep1 = () => {
     if (!formData.recipientName.trim() || !formData.address.trim()) {
       Alert.alert("Validación", "Por favor complete el nombre y la dirección");
+      return false;
+    }
+    // Los tres niveles de destino son obligatorios: el backend los rechaza con 400.
+    if (!formData.department.trim() || !formData.municipality.trim() || !formData.town.trim()) {
+      Alert.alert("Validación", "Seleccione departamento, municipio y poblado");
       return false;
     }
     return true;
@@ -111,6 +146,9 @@ export default function ShipmentWizard() {
     try {
       const shipment = await createShipment({
         recipientName: formData.recipientName.trim(),
+        department: formData.department.trim(),
+        municipality: formData.municipality.trim(),
+        town: formData.town.trim(),
         address: formData.address.trim(),
         packages: [
           {
@@ -151,6 +189,46 @@ export default function ShipmentWizard() {
               onChangeText={(v) => updateField("phone", v)}
               placeholder="+502 xxxx xxxx"
               keyboardType="phone-pad"
+            />
+            <Text style={styles.label}>Departamento</Text>
+            <ScrollView style={styles.picker} horizontal>
+              {locations.map((d) => {
+                const active = formData.department === d.name;
+                return (
+                  <TouchableOpacity
+                    key={d.name}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => selectDepartment(d.name)}
+                    testID="shipment-department-option"
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{d.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <Text style={styles.label}>Municipio</Text>
+            <ScrollView style={styles.picker} horizontal>
+              {municipalityOptions.map((name) => {
+                const active = formData.municipality === name;
+                return (
+                  <TouchableOpacity
+                    key={name}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => selectMunicipality(name)}
+                    testID="shipment-municipality-option"
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <Text style={styles.label}>Poblado</Text>
+            <TextInput
+              style={styles.input}
+              value={formData.town}
+              onChangeText={(v) => updateField("town", v)}
+              placeholder="Localidad dentro del municipio"
+              testID="shipment-town-input"
             />
             <Text style={styles.label}>Dirección Exacta</Text>
             <TextInput
@@ -240,6 +318,12 @@ export default function ShipmentWizard() {
             <View style={styles.reviewBox}>
               <Text style={styles.reviewLabel}>Destinatario:</Text>
               <Text style={styles.reviewValue}>{formData.recipientName}</Text>
+              <Text style={styles.reviewLabel}>Departamento:</Text>
+              <Text style={styles.reviewValue}>{formData.department}</Text>
+              <Text style={styles.reviewLabel}>Municipio:</Text>
+              <Text style={styles.reviewValue}>{formData.municipality}</Text>
+              <Text style={styles.reviewLabel}>Poblado:</Text>
+              <Text style={styles.reviewValue}>{formData.town}</Text>
               <Text style={styles.reviewLabel}>Dirección:</Text>
               <Text style={styles.reviewValue}>{formData.address}</Text>
               <Text style={styles.reviewLabel}>Teléfono:</Text>
@@ -323,6 +407,19 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", gap: 12, marginTop: 12 },
   col: { flex: 1 },
+  picker: { flexDirection: "row", flexGrow: 0 },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    backgroundColor: "#fff",
+    marginRight: 8,
+  },
+  chipActive: { backgroundColor: "#1976d2", borderColor: "#1976d2" },
+  chipText: { fontSize: 14, color: "#333" },
+  chipTextActive: { color: "#fff", fontWeight: "700" },
   divider: { height: 1, backgroundColor: "#e0e0e0", marginVertical: 15 },
   sectionTitle: { fontSize: 18, fontWeight: "700", color: "#333", marginBottom: 12 },
   typeRow: { flexDirection: "row", gap: 8, marginBottom: 12 },

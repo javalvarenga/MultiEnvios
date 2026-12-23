@@ -155,6 +155,7 @@ export function ShipmentForm() {
       phone: String(values.phone ?? ""),
       department: String(values.department ?? "").trim(),
       municipality: String(values.municipality ?? "").trim(),
+      town: String(values.town ?? "").trim(),
       address: String(values.address ?? ""),
       reference: reference || undefined,
     };

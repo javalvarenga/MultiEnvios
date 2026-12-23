@@ -5,13 +5,20 @@ import type { Shipment, Package } from "../models/types.js";
 
 const SHIPMENT_COST = 25;
 
+export interface ShipmentInput {
+  recipientName: string;
+  department: string;
+  municipality: string;
+  town: string;
+  address: string;
+  packages: Array<Omit<Package, "id">>;
+}
+
 export async function createShipment(
   userId: string,
-  recipientName: string,
-  address: string,
-  packages: Array<Omit<Package, "id">>,
+  input: ShipmentInput,
 ): Promise<Shipment> {
-  const packagesWithIds: Package[] = packages.map((pkg) => ({
+  const packagesWithIds: Package[] = input.packages.map((pkg) => ({
     ...pkg,
     id: randomUUID(),
   }));
@@ -19,8 +26,11 @@ export async function createShipment(
   const shipment: Shipment = {
     id: randomUUID(),
     userId,
-    recipientName,
-    address,
+    recipientName: input.recipientName,
+    department: input.department,
+    municipality: input.municipality,
+    town: input.town,
+    address: input.address,
     packages: packagesWithIds,
     status: "pending",
     cost: SHIPMENT_COST,

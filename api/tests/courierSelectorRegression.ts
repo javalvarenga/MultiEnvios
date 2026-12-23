@@ -71,6 +71,7 @@ const recipient = {
   phone: "55551234",
   department: "Quetzaltenango",
   municipality: "Quetzaltenango",
+  town: "Quetzaltenango",
   address: "Calle 1 Zona 1",
 };
 const parcel = { description: "Ropa", quantity: 1, codAmount: 0, weight: 1.5, type: "Paquete" };
